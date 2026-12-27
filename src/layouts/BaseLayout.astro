@@ -3,6 +3,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/jetbrains-mono';
+import 'lenis/dist/lenis.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { profile } from '../data/profile';
@@ -117,6 +118,39 @@ const personSchema = {
           el.classList.add('reveal-fallback-pending');
           io.observe(el);
         }
+      }
+    </script>
+    <script>
+      import Lenis from 'lenis';
+
+      const lenis = new Lenis({
+        autoRaf: true,
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        anchors: true,
+        respectReducedMotion: true,
+        prevent: (node) => node.closest('dialog[open]') !== null,
+      });
+
+      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+
+      const root = document.documentElement;
+      lenis.on('scroll', ({ progress }) => {
+        root.style.setProperty('--scroll-progress', progress.toFixed(4));
+      });
+
+      // Pause background Lenis inertia whenever the CinemaModal <dialog> opens
+      const cinemaDialog = document.getElementById('cinema-modal') as HTMLDialogElement | null;
+      if (cinemaDialog) {
+        const syncDialogLock = () => {
+          if (cinemaDialog.open) lenis.stop();
+          else lenis.start();
+        };
+
+        const observer = new MutationObserver(syncDialogLock);
+        observer.observe(cinemaDialog, { attributes: true, attributeFilter: ['open'] });
+        cinemaDialog.addEventListener('close', syncDialogLock);
       }
     </script>
   </body>

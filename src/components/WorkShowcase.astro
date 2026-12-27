@@ -382,8 +382,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       </summary>
 
       <div class="archive-grid">
-        {archive.map((item) => (
-          <article class="archive-card" style={`--card-glow: ${item.accentColor}`}>
+        {archive.map((item, idx) => (
+          <article class="archive-card" style={`--card-glow: ${item.accentColor}; --card-idx: ${idx}`}>
             <button
               type="button"
               class="card-trigger"
@@ -423,8 +423,11 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     </details>
   </div>
 
-  <!-- Contextual magnetic reticle for fine desktop pointers -->
-  <div class="cursor-reticle" data-cursor-reticle aria-hidden="true">SCREEN</div>
+  <!-- Contextual inertia cursor reticle for fine desktop pointers -->
+  <div class="cursor-reticle" data-cursor-reticle aria-hidden="true">
+    <span class="reticle-dot"></span>
+    <span data-reticle-text>SCREEN</span>
+  </div>
 </section>
 
 <style>
@@ -559,7 +562,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   /* Pure-CSS sibling dimming — focuses attention on hovered frame */
   @media (hover: hover) and (pointer: fine) {
     .bento-showcase:has(.work-card:hover) .work-card:not(:hover),
-    .filtered-grid:has(.work-card:hover) .work-card:not(:hover) {
+    .filtered-grid:has(.work-card:hover) .work-card:not(:hover),
+    .archive-grid:has(.archive-card:hover) .archive-card:not(:hover) {
       opacity: 0.42;
       filter: saturate(0.72);
     }
@@ -835,6 +839,30 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     padding-block-end: 2rem;
   }
 
+  .archive-card {
+    min-inline-size: 0;
+    transition:
+      opacity var(--dur-mid) var(--ease-cinema),
+      filter var(--dur-mid) var(--ease-cinema);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .archive-drawer[open] .archive-card {
+      animation: archive-stagger 480ms var(--ease-expo) calc(var(--card-idx, 0) * 40ms) both;
+    }
+  }
+
+  @keyframes archive-stagger {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .archive-media {
     position: relative;
     aspect-ratio: 16 / 10;
@@ -894,33 +922,46 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     text-overflow: ellipsis;
   }
 
-  /* Contextual floating cursor reticle (desktop fine pointer only) */
+  /* Contextual inertia cursor reticle (desktop fine pointer only) */
   .cursor-reticle {
     position: fixed;
     inset-block-start: 0;
     inset-inline-start: 0;
     z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     pointer-events: none;
-    padding: 0.35rem 0.72rem;
+    padding: 0.38rem 0.74rem;
     border-radius: var(--radius-pill);
     background-color: rgba(14, 14, 13, 0.88);
     color: #f2efe9;
-    border: 1px solid rgba(226, 109, 84, 0.65);
+    border: 1px solid rgba(242, 239, 233, 0.24);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     white-space: nowrap;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.85);
-    transition: opacity 150ms var(--ease-cinema), transform 150ms var(--ease-cinema);
+    scale: 0.8;
+    translate: -50% -50%;
+    transition: opacity 150ms var(--ease-cinema), scale 200ms var(--ease-expo);
+    will-change: transform, opacity;
+  }
+
+  .reticle-dot {
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background-color: #e26d54;
+    flex-shrink: 0;
   }
 
   .cursor-reticle.is-visible {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 
   @media (hover: none), (pointer: coarse) {
@@ -1030,6 +1071,18 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       const src = trigger.dataset.previewSrc;
       if (!slot || !src) return;
 
+      const teardownPreview = () => {
+        if (timer) clearTimeout(timer);
+        trigger.classList.remove('is-previewing');
+        if (activeVideo) {
+          activeVideo.pause();
+          activeVideo.removeAttribute('src');
+          activeVideo.load();
+          activeVideo.remove();
+          activeVideo = null;
+        }
+      };
+
       trigger.addEventListener('pointerenter', () => {
         timer = window.setTimeout(() => {
           const v = document.createElement('video');
@@ -1052,30 +1105,39 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         }, 220);
       });
 
-      trigger.addEventListener('pointerleave', () => {
-        if (timer) clearTimeout(timer);
-        trigger.classList.remove('is-previewing');
-        if (activeVideo) {
-          activeVideo.pause();
-          activeVideo.removeAttribute('src');
-          activeVideo.load();
-          activeVideo.remove();
-          activeVideo = null;
-        }
+      trigger.addEventListener('pointerleave', teardownPreview);
+
+      // Tear down one frame after click so CinemaModal captures offset + currentTime first
+      trigger.addEventListener('click', () => {
+        requestAnimationFrame(teardownPreview);
       });
     });
 
-    // Contextual floating cursor reticle tracking pointer inside media frames
+    // Lerp-smoothed inertia cursor reticle tracking pointer inside media frames
     const reticle = document.querySelector<HTMLElement>('[data-cursor-reticle]');
-    if (reticle) {
+    const reticleText = reticle?.querySelector<HTMLElement>('[data-reticle-text]');
+    if (reticle && reticleText) {
       let tx = 0;
       let ty = 0;
+      let cx = 0;
+      let cy = 0;
+      let active = false;
       let raf = 0;
 
       const paintReticle = () => {
-        raf = 0;
-        reticle.style.insetInlineStart = `${tx}px`;
-        reticle.style.insetBlockStart = `${ty}px`;
+        cx += (tx - cx) * 0.22;
+        cy += (ty - cy) * 0.22;
+        reticle.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        if (active || Math.hypot(tx - cx, ty - cy) > 0.5) {
+          raf = requestAnimationFrame(paintReticle);
+        } else {
+          raf = 0;
+        }
+      };
+
+      const hideReticle = () => {
+        active = false;
+        reticle.classList.remove('is-visible');
       };
 
       document.querySelectorAll<HTMLElement>('[data-reticle-label]').forEach((card) => {
@@ -1084,11 +1146,13 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         const label = card.dataset.reticleLabel || 'SCREEN';
 
         media.addEventListener('pointerenter', (e) => {
-          tx = e.clientX;
-          ty = e.clientY;
-          reticle.textContent = label;
-          paintReticle();
+          tx = cx = e.clientX;
+          ty = cy = e.clientY;
+          reticleText.textContent = label;
+          reticle.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+          active = true;
           reticle.classList.add('is-visible');
+          if (!raf) raf = requestAnimationFrame(paintReticle);
         });
 
         media.addEventListener('pointermove', (e) => {
@@ -1097,12 +1161,11 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
           if (!raf) raf = requestAnimationFrame(paintReticle);
         });
 
-        media.addEventListener('pointerleave', () => {
-          reticle.classList.remove('is-visible');
-        });
+        media.addEventListener('pointerleave', hideReticle);
+        media.addEventListener('click', hideReticle);
       });
 
-      window.addEventListener('scroll', () => reticle.classList.remove('is-visible'), { passive: true });
+      window.addEventListener('scroll', hideReticle, { passive: true });
     }
   }
 </script>
