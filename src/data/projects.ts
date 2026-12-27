@@ -1,4 +1,4 @@
-export type ProjectCategory = 'commercial' | 'editing' | 'motion' | 'graphic';
+export type ProjectCategory = 'commercial' | 'editing' | 'motion';
 
 export interface ProjectItem {
   id: string;
@@ -20,8 +20,6 @@ export interface ProjectItem {
   posterFile: string;
   /** Sampled dominant color from poster frame for ambient cinema glow */
   accentColor: string;
-  /** CSS grid span hints for featured editorial bento layout (desktop) */
-  spanCols?: 'wide' | 'medium' | 'tall' | 'square';
 }
 
 export const mediaBaseUrl = (import.meta.env.PUBLIC_MEDIA_BASE_URL || '').replace(/\/+$/, '');
@@ -59,7 +57,6 @@ export const categoryTabs: { id: 'all' | ProjectCategory; label: string }[] = [
   { id: 'commercial', label: 'Commercial' },
   { id: 'editing', label: 'Video Editing' },
   { id: 'motion', label: 'Motion & Animation' },
-  { id: 'graphic', label: 'Graphic & Branding' },
 ];
 
 export const projects: ProjectItem[] = [
@@ -77,11 +74,10 @@ export const projects: ProjectItem[] = [
     aspect: 'landscape',
     featured: true,
     heroPeek: true,
-    spanCols: 'wide',
-    role: 'Lead Video Editor & Color Flow',
+    role: 'Editor & Colorist',
     tools: ['Premiere Pro', 'After Effects'],
     brief:
-      'Long-form aerial and waterside montage paced around natural rhythm, clean transitions, and balanced dusk exposure to capture river life in motion.',
+      'Long-form travel footage from the air and the water’s edge, paced around the landscape’s natural movement and finished with balanced dusk exposure.',
     videoFile: 'editing-02.mp4',
     posterFile: '/posters/editing-02.jpg',
     accentColor: '#2d5169',
@@ -99,11 +95,10 @@ export const projects: ProjectItem[] = [
     aspect: 'square',
     featured: true,
     heroPeek: true,
-    spanCols: 'square',
-    role: 'Motion Designer & Art Direction',
+    role: 'Motion Designer & Art Director',
     tools: ['After Effects', 'Photoshop', 'Illustrator'],
     brief:
-      'High-energy 1:1 festive retail promo highlighting product bundles with vivid campaign framing, crisp typography, and immediate scroll-stopping contrast.',
+      'Cosmetics bundle gets a festive square promo with vivid campaign framing, crisp typography, and strong color contrast.',
     videoFile: 'commercial-01.mp4',
     posterFile: '/posters/commercial-01.jpg',
     accentColor: '#e80051',
@@ -121,11 +116,10 @@ export const projects: ProjectItem[] = [
     aspect: 'landscape',
     featured: true,
     heroPeek: true,
-    spanCols: 'wide',
-    role: 'Visualizer & Motion Editor',
+    role: 'Motion Designer & Editor',
     tools: ['After Effects', 'Premiere Pro'],
     brief:
-      'Punchy nine-second food commercial pairing warm amber texture shots with kinetic brand lockups engineered for quick-retention social feeds.',
+      'Warm amber texture shots carry this nine-second food spot, cut to kinetic brand lockups.',
     videoFile: 'commercial-05.mp4',
     posterFile: '/posters/commercial-05.jpg',
     accentColor: '#a46c29',
@@ -142,11 +136,10 @@ export const projects: ProjectItem[] = [
     durationSec: 14.53,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
     role: 'Motion Graphics Designer',
     tools: ['After Effects', 'Photoshop'],
     brief:
-      'Editorial true-crime/explainer bumper animating tactile paper clips, polaroids, redactions, and ink stamps in a crisp documentary style.',
+      'Paper cutouts, polaroids, redactions, and ink stamps assemble into a true-crime explainer bumper with a tactile documentary feel.',
     videoFile: 'motion-01.mp4',
     posterFile: '/posters/motion-01.jpg',
     accentColor: '#bbb4a2',
@@ -163,11 +156,10 @@ export const projects: ProjectItem[] = [
     durationSec: 55.6,
     aspect: 'portrait',
     featured: true,
-    spanCols: 'tall',
     role: 'Short-Form Video Editor',
     tools: ['Premiere Pro', 'CapCut'],
     brief:
-      'Retention-focused 9:16 editorial reel with synchronized animated captions, framed b-roll inserts, and crisp audio pacing for mobile feeds.',
+      'Talking-head footage cut for mobile in 9:16, with frame-synced animated captions and b-roll inserts.',
     videoFile: 'editing-03.mp4',
     posterFile: '/posters/editing-03.jpg',
     accentColor: '#c7804a',
@@ -184,11 +176,10 @@ export const projects: ProjectItem[] = [
     durationSec: 44.56,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
     role: 'Motion Designer',
     tools: ['After Effects', 'Illustrator'],
     brief:
-      'Custom map path animation tracing travel between British Columbia and Washington with dashed route reveals, pin drops, and illustrated vehicle motion.',
+      'An illustrated route traces travel from British Columbia to Washington, with dashed path reveals, pin drops, and vehicle motion.',
     videoFile: 'motion-02.mp4',
     posterFile: '/posters/motion-02.jpg',
     accentColor: '#c0806c',
@@ -205,11 +196,10 @@ export const projects: ProjectItem[] = [
     durationSec: 4.67,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
     role: '2D Animator & Illustrator',
     tools: ['After Effects', 'Illustrator'],
     brief:
-      'Stylized short loop combining volumetric water shafts, organic swaying flora, and layered character swimming motion.',
+      'Volumetric light shafts, swaying flora, and a layered swimming character give this short illustrated 2D loop its underwater setting.',
     videoFile: 'motion-07.mp4',
     posterFile: '/posters/motion-07.jpg',
     accentColor: '#cac17a',
@@ -226,11 +216,10 @@ export const projects: ProjectItem[] = [
     durationSec: 8.17,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
-    role: 'Visual Storyteller & Animator',
+    role: '2D Animator',
     tools: ['After Effects', 'Photoshop'],
     brief:
-      'Dramatic illustrated motion vignette built with atmospheric lighting shifts, character expression timing, and layered depth parallax.',
+      'Shifting light and layered parallax carry this illustrated horror vignette, timed around character expression.',
     videoFile: 'motion-10.mp4',
     posterFile: '/posters/motion-10.jpg',
     accentColor: '#815a4f',
@@ -247,11 +236,10 @@ export const projects: ProjectItem[] = [
     durationSec: 50.27,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
     role: 'Motion Graphics Designer',
     tools: ['After Effects', 'Photoshop'],
     brief:
-      'Sepia cityscape composition using cutout depth layers and minimalist iconography to turn an abstract financial concept into a clear visual metaphor.',
+      'Sepia cityscape cutouts and simple iconography turn an abstract financial concept into a clear visual metaphor.',
     videoFile: 'motion-09.mp4',
     posterFile: '/posters/motion-09.jpg',
     accentColor: '#e5d3c3',
@@ -268,11 +256,10 @@ export const projects: ProjectItem[] = [
     durationSec: 29.68,
     aspect: 'landscape',
     featured: true,
-    spanCols: 'medium',
     role: 'Video Editor & Motion Titles',
     tools: ['Premiere Pro', 'After Effects'],
     brief:
-      'Architectural showcase pairing clean tilt-up facade shots with bold geometric title badges for NEX Real Estate.',
+      'Tilt-up facade shots meet geometric title badges in this architectural promo for NEX Real Estate.',
     videoFile: 'editing-01.mp4',
     posterFile: '/posters/editing-01.jpg',
     accentColor: '#d6b60c',
@@ -293,7 +280,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Commercial Editor',
     tools: ['Premiere Pro', 'CapCut'],
-    brief: 'Clean vertical product demonstration emphasizing cream texture, natural skin tone, and smooth cut rhythm.',
+    brief: 'Cream texture, natural skin tones, and a steady cutting rhythm drive this vertical skincare demo.',
     videoFile: 'commercial-03.mp4',
     posterFile: '/posters/commercial-03.jpg',
     accentColor: '#c1503f',
@@ -301,7 +288,7 @@ export const projects: ProjectItem[] = [
   {
     id: 'motion-06',
     frame: '12',
-    title: 'Explained in 60 Seconds',
+    title: 'Blueprint Grid Opener',
     subtitle: 'Blueprint grid kinetic title card',
     category: 'motion',
     categoryLabel: 'Motion & Animation',
@@ -312,7 +299,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Motion Designer',
     tools: ['After Effects'],
-    brief: 'Clean technical grid opener with kinetic typography built for short-form educational video series.',
+    brief: 'Kinetic typography on a clean technical grid opens this short-form educational series.',
     videoFile: 'motion-06.mp4',
     posterFile: '/posters/motion-06.jpg',
     accentColor: '#12628d',
@@ -329,9 +316,9 @@ export const projects: ProjectItem[] = [
     durationSec: 200.94,
     aspect: 'landscape',
     featured: false,
-    role: 'Motion Editor & Visualizer',
+    role: 'Motion Editor',
     tools: ['After Effects', 'Premiere Pro'],
-    brief: 'Three-minute black-and-white visual storytelling piece blending atmospheric skyline frames with paced graphic overlays.',
+    brief: 'Three minutes of black-and-white footage, moving from atmospheric skyline frames into paced graphic overlays.',
     videoFile: 'motion-05.mp4',
     posterFile: '/posters/motion-05.jpg',
     accentColor: '#af9996',
@@ -348,9 +335,9 @@ export const projects: ProjectItem[] = [
     durationSec: 40.03,
     aspect: 'square',
     featured: false,
-    role: 'Motion Collage Artist',
+    role: 'Motion Designer',
     tools: ['After Effects', 'Photoshop'],
-    brief: 'Tongue-in-cheek Renaissance cutout animation combining classical portraiture with bold editorial props.',
+    brief: 'Classical portraiture meets bold editorial props in a tongue-in-cheek Renaissance cutout loop.',
     videoFile: 'motion-04.mp4',
     posterFile: '/posters/motion-04.jpg',
     accentColor: '#da985e',
@@ -369,7 +356,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Video Editor & VFX',
     tools: ['Premiere Pro', 'After Effects'],
-    brief: 'Moody atmospheric motorcycle teaser emphasizing headlight flare, smoke silhouettes, and rhythmic reveals.',
+    brief: 'Headlight flare, smoke silhouettes, and rhythmic reveals set the pace of this moody motorcycle teaser.',
     videoFile: 'commercial-06.mp4',
     posterFile: '/posters/commercial-06.jpg',
     accentColor: '#91b2c8',
@@ -388,7 +375,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Motion Graphics Designer',
     tools: ['After Effects', 'Photoshop'],
-    brief: 'Playful vintage photo-cutout sequence pairing monochrome character framing with warm textured backdrops.',
+    brief: 'Monochrome characters sit against warm textured backdrops in this retro photo-cutout animation.',
     videoFile: 'motion-08.mp4',
     posterFile: '/posters/motion-08.jpg',
     accentColor: '#b99581',
@@ -407,7 +394,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Motion Designer',
     tools: ['After Effects', 'Canva'],
-    brief: 'Minimal pastel square product spot built around clean silhouette motion for beauty social channels.',
+    brief: 'Simple silhouette motion shapes this pastel square product spot for beauty social channels.',
     videoFile: 'commercial-02.mp4',
     posterFile: '/posters/commercial-02.jpg',
     accentColor: '#b28ce0',
@@ -426,7 +413,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Motion Editor',
     tools: ['After Effects', 'Premiere Pro'],
-    brief: 'High-energy paper-cut band showcase driven by punchy monochrome performers over a vivid vermilion backdrop.',
+    brief: 'Monochrome paper-cut performers play against a vivid vermilion backdrop in this collage-style band showcase.',
     videoFile: 'motion-03.mp4',
     posterFile: '/posters/motion-03.jpg',
     accentColor: '#dd511f',
@@ -445,7 +432,7 @@ export const projects: ProjectItem[] = [
     featured: false,
     role: 'Video Editor',
     tools: ['CapCut', 'Premiere Pro'],
-    brief: 'Quick-cut vertical cosmetics spot focusing on shade reveal and product detail framing.',
+    brief: 'Shade reveal and product detail take focus in this compact vertical cosmetics cut.',
     videoFile: 'commercial-04.mp4',
     posterFile: '/posters/commercial-04.jpg',
     accentColor: '#d4515d',

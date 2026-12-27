@@ -37,7 +37,10 @@ const modalPayload = projects.map((p, idx) => ({
       </div>
 
       <div class="topbar-right">
-        <span class="meta-label kbd-hint" aria-hidden="true">SPACE PLAY · ←/→ REELS · ESC CLOSE</span>
+        <span class="meta-label kbd-hint">
+          <span aria-hidden="true">SPACE PLAY · ←/→ REELS · ESC CLOSE</span>
+          <span class="sr-only">Keyboard shortcuts: Space plays or pauses, Left and Right arrows switch reels, Escape closes.</span>
+        </span>
         <button type="button" class="modal-close-btn" id="cinema-close" aria-label="Close screening room" autofocus>
           <span aria-hidden="true">×</span>
         </button>
@@ -55,7 +58,10 @@ const modalPayload = projects.map((p, idx) => ({
             preload="none"
             width="960"
             height="540"
+            aria-label="Project video"
+            aria-describedby="cinema-brief"
           ></video>
+          <p class="cinema-status" id="cinema-status" role="status" aria-live="polite" hidden></p>
 
           <!-- Up Next teaser pill (appears in final 4s of playback) -->
           <button type="button" class="up-next-pill" id="up-next-pill" hidden>
@@ -85,7 +91,7 @@ const modalPayload = projects.map((p, idx) => ({
 
             <div class="hud-row">
               <div class="hud-left">
-                <button type="button" class="hud-btn" id="hud-play" aria-label="Play or pause (Space)">
+                <button type="button" class="hud-btn" id="hud-play" aria-label="Play reel (Space)">
                   <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path d="M4 2.5v11l9-5.5-9-5.5Z" />
                   </svg>
@@ -94,7 +100,7 @@ const modalPayload = projects.map((p, idx) => ({
                   </svg>
                 </button>
 
-                <button type="button" class="hud-btn" id="hud-mute" aria-label="Mute or unmute (M)">
+                <button type="button" class="hud-btn" id="hud-mute" aria-label="Unmute audio (M)">
                   <svg class="icon-vol" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path d="M11 5 6 9H2v6h4l5 4V5Z" />
                     <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
@@ -121,7 +127,7 @@ const modalPayload = projects.map((p, idx) => ({
       </div>
 
       <aside class="cinema-details" id="cinema-details">
-        <h1 id="cinema-title" class="display-serif cinema-heading">Project Title</h1>
+        <h2 id="cinema-title" class="display-serif cinema-heading"></h2>
         <p id="cinema-subtitle" class="cinema-subtitle"></p>
 
         <dl class="cinema-specs">
@@ -167,12 +173,12 @@ const modalPayload = projects.map((p, idx) => ({
 <style>
   /* Component-specific dark-room override + top-layer entry/exit per Modern Web Guidance */
   .cinema-dialog {
-    --reel-glow: #e26d54;
+    --reel-glow: var(--accent-dark);
     color-scheme: only dark;
     background-color: #0c0c0b;
-    color: #f2efe9;
-    accent-color: #e26d54;
-    border: 1px solid rgba(242, 239, 233, 0.16);
+    color: var(--ink-dark);
+    accent-color: var(--accent-dark);
+    border: 1px solid rgba(234, 231, 226, 0.16);
     border-radius: var(--radius-md);
     padding: 0;
     margin: auto;
@@ -215,25 +221,19 @@ const modalPayload = projects.map((p, idx) => ({
 
   .cinema-dialog::backdrop {
     background-color: rgba(6, 6, 5, 0);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
     overflow: hidden;
     overscroll-behavior: contain;
-    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-property: background-color, display, overlay;
     transition-duration: 0.28s;
     transition-timing-function: var(--ease-cinema);
     transition-behavior: allow-discrete;
   }
 
   .cinema-dialog[open]:where(:not([data-closing]))::backdrop {
-    background-color: rgba(6, 6, 5, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(6, 6, 5, 0.9);
 
     @starting-style {
       background-color: rgba(6, 6, 5, 0);
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
     }
   }
 
@@ -256,7 +256,7 @@ const modalPayload = projects.map((p, idx) => ({
     justify-content: space-between;
     gap: 1rem;
     padding: 0.85rem 1.25rem;
-    border-block-end: 1px solid rgba(242, 239, 233, 0.12);
+    border-block-end: 1px solid rgba(234, 231, 226, 0.12);
     background-color: #0c0c0b;
     position: sticky;
     inset-block-start: 0;
@@ -301,9 +301,9 @@ const modalPayload = projects.map((p, idx) => ({
     inline-size: 2.35rem;
     block-size: 2.35rem;
     border-radius: 50%;
-    border: 1px solid rgba(242, 239, 233, 0.22);
+    border: 1px solid rgba(234, 231, 226, 0.52);
     background: transparent;
-    color: #f2efe9;
+    color: var(--ink-dark);
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
@@ -314,9 +314,9 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .modal-close-btn:hover {
-    background-color: #e26d54;
-    border-color: #e26d54;
-    color: #120e0d;
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--accent-ink-dark);
     transform: rotate(90deg);
   }
 
@@ -348,7 +348,6 @@ const modalPayload = projects.map((p, idx) => ({
       color-mix(in srgb, var(--reel-glow) 26%, transparent),
       transparent 62%
     );
-    filter: blur(28px);
     opacity: 0.9;
     transition: background 420ms var(--ease-cinema);
   }
@@ -371,6 +370,28 @@ const modalPayload = projects.map((p, idx) => ({
     max-block-size: 100vh;
     inline-size: 100vw;
     border-radius: 0;
+  }
+
+  .cinema-status {
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-start: 1rem;
+    z-index: 6;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(234, 231, 226, 0.32);
+    background-color: rgba(10, 9, 8, 0.92);
+    color: var(--ink-dark);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .cinema-status[hidden] {
+    display: none;
   }
 
   .player-frame video {
@@ -428,8 +449,8 @@ const modalPayload = projects.map((p, idx) => ({
   .cinema-scrubber {
     --slider-track-size: 2px;
     --slider-thumb-size: 11px;
-    --slider-fill-color: #e26d54;
-    --slider-track-color: rgba(242, 239, 233, 0.28);
+    --slider-fill-color: var(--accent-dark);
+    --slider-track-color: rgba(234, 231, 226, 0.28);
     --attr-min: 0;
     --attr-max: 1000;
     --control-value: 0;
@@ -452,7 +473,7 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .cinema-scrubber:focus-visible {
-    outline: 2px solid #e26d54;
+    outline: 2px solid var(--accent-dark);
     outline-offset: 2px;
     border-radius: 3px;
   }
@@ -476,8 +497,8 @@ const modalPayload = projects.map((p, idx) => ({
     margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
     border: 0;
     border-radius: 50%;
-    background: #f2efe9;
-    box-shadow: 0 0 0 2px #e26d54;
+    background: var(--ink-dark);
+    box-shadow: 0 0 0 2px var(--accent-dark);
     opacity: 0;
     transition: opacity 140ms var(--ease-cinema), transform 140ms var(--ease-cinema);
   }
@@ -506,8 +527,8 @@ const modalPayload = projects.map((p, idx) => ({
     block-size: var(--slider-thumb-size);
     border: 0;
     border-radius: 50%;
-    background: #f2efe9;
-    box-shadow: 0 0 0 2px #e26d54;
+    background: var(--ink-dark);
+    box-shadow: 0 0 0 2px var(--accent-dark);
   }
 
   .hud-row {
@@ -533,13 +554,13 @@ const modalPayload = projects.map((p, idx) => ({
     border-radius: 50%;
     border: 0;
     background: transparent;
-    color: #f2efe9;
+    color: var(--ink-dark);
     cursor: pointer;
     transition: background-color 140ms ease, color 140ms ease;
   }
 
   .hud-btn:hover {
-    background: rgba(242, 239, 233, 0.16);
+    background: rgba(234, 231, 226, 0.16);
     color: #fff;
   }
 
@@ -581,10 +602,9 @@ const modalPayload = projects.map((p, idx) => ({
     gap: 0.65rem;
     padding: 0.42rem 0.75rem 0.42rem 0.42rem;
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(242, 239, 233, 0.24);
-    background: rgba(14, 14, 13, 0.9);
-    color: #f2efe9;
-    backdrop-filter: blur(10px);
+    border: 1px solid rgba(234, 231, 226, 0.45);
+    background: rgba(10, 9, 8, 0.95);
+    color: var(--ink-dark);
     cursor: pointer;
     text-align: start;
     transition: transform 180ms var(--ease-cinema), border-color 180ms ease;
@@ -595,7 +615,7 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .up-next-pill:hover {
-    border-color: #e26d54;
+    border-color: var(--accent-dark);
     transform: translateY(-2px);
   }
 
@@ -619,7 +639,7 @@ const modalPayload = projects.map((p, idx) => ({
     font-size: 0.6rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #e26d54;
+    color: var(--accent-dark);
   }
 
   .up-next-title {
@@ -632,7 +652,7 @@ const modalPayload = projects.map((p, idx) => ({
 
   .up-next-arrow {
     font-size: 0.95rem;
-    color: #e26d54;
+    color: var(--accent-dark);
   }
 
   .cinema-details {
@@ -640,16 +660,16 @@ const modalPayload = projects.map((p, idx) => ({
     flex-direction: column;
     gap: 1.05rem;
     padding: clamp(1.25rem, 2.4vw, 2rem);
-    border-inline-start: 1px solid rgba(242, 239, 233, 0.12);
+    border-inline-start: 1px solid rgba(234, 231, 226, 0.12);
     background-color: #121210;
-    color: #f2efe9;
+    color: var(--ink-dark);
     transition: opacity 200ms var(--ease-cinema), transform 220ms var(--ease-cinema);
   }
 
   .cinema-heading {
     margin: 0;
     font-size: clamp(1.85rem, 1.5rem + 1.4vw, 2.65rem);
-    color: #f2efe9;
+    color: var(--ink-dark);
     line-height: 0.98;
   }
 
@@ -665,7 +685,7 @@ const modalPayload = projects.map((p, idx) => ({
     gap: 0.85rem 1rem;
     margin: 0;
     padding-block: 0.95rem;
-    border-block: 1px solid rgba(242, 239, 233, 0.12);
+    border-block: 1px solid rgba(234, 231, 226, 0.12);
   }
 
   .cinema-specs div:first-child {
@@ -680,7 +700,7 @@ const modalPayload = projects.map((p, idx) => ({
   .cinema-specs dd {
     margin: 0;
     font-size: var(--text-sm);
-    color: #f2efe9;
+    color: var(--ink-dark);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
@@ -707,7 +727,7 @@ const modalPayload = projects.map((p, idx) => ({
     font-size: 0.6875rem;
     padding: 0.28rem 0.68rem;
     border-radius: var(--radius-pill);
-    border: 1px solid rgba(242, 239, 233, 0.18);
+    border: 1px solid rgba(234, 231, 226, 0.18);
     color: #ddd8cf;
   }
 
@@ -720,25 +740,25 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .modal-btn {
-    border-color: rgba(242, 239, 233, 0.2);
-    color: #f2efe9;
+    border-color: rgba(234, 231, 226, 0.45);
+    color: var(--ink-dark);
     background-color: transparent;
   }
 
   .modal-btn:hover {
-    border-color: #f2efe9;
-    background-color: rgba(242, 239, 233, 0.1);
+    border-color: var(--ink-dark);
+    background-color: rgba(234, 231, 226, 0.1);
   }
 
   .cinema-inquire {
     inline-size: 100%;
-    background-color: #f2efe9;
+    background-color: var(--ink-dark);
     color: #111110;
   }
 
   .cinema-inquire:hover {
-    background-color: #e26d54;
-    color: #120e0d;
+    background-color: var(--accent-dark);
+    color: var(--accent-ink-dark);
   }
 
   @media (max-width: 860px) {
@@ -757,7 +777,7 @@ const modalPayload = projects.map((p, idx) => ({
 
     .cinema-details {
       border-inline-start: 0;
-      border-block-start: 1px solid rgba(242, 239, 233, 0.12);
+      border-block-start: 1px solid rgba(234, 231, 226, 0.12);
     }
   }
 </style>
@@ -839,6 +859,20 @@ const modalPayload = projects.map((p, idx) => ({
     const elDur = document.getElementById('cinema-duration')!;
     const elBrief = document.getElementById('cinema-brief')!;
     const elTools = document.getElementById('cinema-tools')!;
+    const statusEl = document.getElementById('cinema-status');
+    const playBtn = document.getElementById('hud-play');
+    const muteBtn = document.getElementById('hud-mute');
+    let switchTimer: number | undefined;
+
+    function setStatus(message: string) {
+      if (!statusEl) return;
+      if (message) {
+        statusEl.textContent = message;
+        statusEl.hidden = false;
+      } else {
+        statusEl.hidden = true;
+      }
+    }
 
     function fadeVolumeIn() {
       cancelAnimationFrame(audioFadeRaf);
@@ -855,8 +889,12 @@ const modalPayload = projects.map((p, idx) => ({
     }
 
     function syncHudState() {
-      frameEl!.classList.toggle('is-playing', !videoEl!.paused);
-      frameEl!.classList.toggle('is-muted', videoEl!.muted || videoEl!.volume === 0);
+      const isPlaying = !videoEl!.paused;
+      const isMuted = videoEl!.muted || videoEl!.volume === 0;
+      frameEl!.classList.toggle('is-playing', isPlaying);
+      frameEl!.classList.toggle('is-muted', isMuted);
+      playBtn?.setAttribute('aria-label', isPlaying ? 'Pause reel (Space)' : 'Play reel (Space)');
+      muteBtn?.setAttribute('aria-label', isMuted ? 'Unmute audio (M)' : 'Mute audio (M)');
     }
 
     function showHudTemporarily() {
@@ -921,17 +959,21 @@ const modalPayload = projects.map((p, idx) => ({
       hudTime!.textContent = `00:00 / ${p.durationLabel}`;
 
       videoEl!.pause();
+      videoEl!.muted = true;
+      videoEl!.preload = 'auto';
       videoEl!.width = p.width;
       videoEl!.height = p.height;
       videoEl!.poster = p.posterUrl;
       videoEl!.src = p.videoUrl;
+      videoEl!.setAttribute('aria-label', `${p.title} — ${p.subtitle}`);
+      setStatus('Loading reel…');
       videoEl!.load();
 
       if (startTime > 0.25) {
         videoEl!.addEventListener(
           'loadedmetadata',
           () => {
-            if (startTime < (videoEl!.duration || Infinity) - 0.5) {
+            if (videoEl!.duration > startTime + 0.5) {
               videoEl!.currentTime = startTime;
             }
           },
@@ -939,18 +981,15 @@ const modalPayload = projects.map((p, idx) => ({
         );
       }
 
-      if (autoplay && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-        videoEl!.muted = false;
+      const allowAutoplay = autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (allowAutoplay) {
+        // Start muted; visitors opt in to audio with the unmute control or M
         videoEl!.play().then(() => {
-          fadeVolumeIn();
           syncHudState();
           showHudTemporarily();
         }).catch(() => {
-          // Graceful fallback if browser blocks unmuted autoplay
-          videoEl!.muted = true;
-          videoEl!.play().catch(() => {});
           syncHudState();
-          showHudTemporarily();
+          frameEl!.classList.remove('hud-hidden');
         });
       } else {
         syncHudState();
@@ -969,11 +1008,13 @@ const modalPayload = projects.map((p, idx) => ({
       const cls = delta > 0 ? 'is-switching-next' : 'is-switching-prev';
       stageEl!.classList.add(cls);
       detailsEl!.classList.add(cls);
-      window.setTimeout(() => {
-        loadProject(currentIndex + delta, true);
+      switchTimer = window.setTimeout(() => {
+        switchTimer = undefined;
+        isSwitching = false;
         stageEl!.classList.remove(cls);
         detailsEl!.classList.remove(cls);
-        isSwitching = false;
+        if (!dialog!.open) return;
+        loadProject(currentIndex + delta, true);
       }, 190);
     }
 
@@ -982,14 +1023,15 @@ const modalPayload = projects.map((p, idx) => ({
       if (idx === -1) return;
 
       // Carry over live hover preview currentTime (accounting for preview clip start offset)
-      const hoverVid = triggerEl?.querySelector<HTMLVideoElement>('.hover-video-slot video');
+      const sourceCard = triggerEl?.closest<HTMLElement>('article, .peek-card') ?? triggerEl;
+      const hoverVid = sourceCard?.querySelector<HTMLVideoElement>('.hover-video-slot video');
       const offset = Number(triggerEl?.dataset.previewOffset || 0);
       const startTime = hoverVid && !Number.isNaN(hoverVid.currentTime) && hoverVid.currentTime > 0
         ? offset + hoverVid.currentTime
         : 0;
 
       // Assign shared-element view transition name from clicked thumbnail -> screening stage
-      sourceMediaEl = triggerEl?.querySelector<HTMLElement>('.card-media, .peek-media, .archive-media') || null;
+      sourceMediaEl = sourceCard?.querySelector<HTMLElement>('.card-media, .peek-media, .archive-media') || null;
       const canMorph =
         Boolean(sourceMediaEl) &&
         Boolean(document.startViewTransition) &&
@@ -1016,6 +1058,14 @@ const modalPayload = projects.map((p, idx) => ({
       if (!dialog!.open) return;
       videoEl!.pause();
       if (hudTimer) clearTimeout(hudTimer);
+      if (switchTimer) {
+        clearTimeout(switchTimer);
+        switchTimer = undefined;
+      }
+      isSwitching = false;
+      stageEl!.classList.remove('is-switching-next', 'is-switching-prev');
+      detailsEl!.classList.remove('is-switching-next', 'is-switching-prev');
+      setStatus('');
 
       const isSourceVisible = (() => {
         if (!sourceMediaEl || !sourceMediaEl.isConnected) return false;
@@ -1104,6 +1154,18 @@ const modalPayload = projects.map((p, idx) => ({
 
     videoEl.addEventListener('timeupdate', syncTime);
     videoEl.addEventListener('loadedmetadata', syncTime);
+    videoEl.addEventListener('loadeddata', () => setStatus(''));
+    videoEl.addEventListener('loadstart', () => {
+      if (dialog!.open) setStatus('Loading reel…');
+    });
+    videoEl.addEventListener('waiting', () => {
+      if (dialog!.open) setStatus('Buffering…');
+    });
+    videoEl.addEventListener('playing', () => setStatus(''));
+    videoEl.addEventListener('canplay', () => setStatus(''));
+    videoEl.addEventListener('error', () => {
+      if (dialog!.open) setStatus('Reel unavailable — check your connection or try another frame.');
+    });
     videoEl.addEventListener('play', () => { syncHudState(); showHudTemporarily(); });
     videoEl.addEventListener('pause', () => { syncHudState(); frameEl.classList.remove('hud-hidden'); });
     videoEl.addEventListener('volumechange', syncHudState);
@@ -1116,6 +1178,12 @@ const modalPayload = projects.map((p, idx) => ({
 
     dialog.addEventListener('close', () => {
       cancelAnimationFrame(audioFadeRaf);
+      if (switchTimer) {
+        clearTimeout(switchTimer);
+        switchTimer = undefined;
+      }
+      isSwitching = false;
+      setStatus('');
       videoEl.pause();
       videoEl.removeAttribute('src');
       videoEl.load();

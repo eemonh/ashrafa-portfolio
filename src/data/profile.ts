@@ -15,35 +15,33 @@ export const profile = {
   shortMark: 'A. Jaman',
   firstName: 'Ashrafa',
   lastName: 'Jaman',
-  roleTitle: 'Graphic & Motion Designer',
-  tagline: 'Visualizer · Motion Graphics · Video Editing',
+  roleTitle: 'Motion Designer & Video Editor',
+  tagline: 'Motion Graphics · Video Editing · Visual Storytelling',
   statusText: 'Available for freelance & studio roles',
   location: 'Dhaka, Bangladesh · Remote Worldwide',
   leadCopy:
-    'Turning brand briefs into sharp visual stories, kinetic motion pieces, and commercial edits built to hold attention from frame one.',
+    'Turning briefs into motion graphics, commercial spots, and tightly paced edits — with deliberate framing, clear typography, and rhythm that carries from first frame to final cut.',
   aboutSummary:
-    'I bridge art direction, motion graphics, and commercial video editing—building narratives that move smoothly from initial storyboard to final grade. Alongside core Adobe workflows, I integrate AI-assisted concepting to iterate faster and push visual experimentation.',
+    'I work across motion graphics, commercial video, and editorial editing, taking ideas from storyboard and key visuals through animation, grade, and final cut. I care about rhythm, legibility, and clean handoff at every stage.',
   aboutHighlights: [
     'Story-first pacing across commercial ads, vertical reels, and explainer animations',
-    'Hands-on from concept, storyboarding, and visual direction through final sound-synced cut',
-    'Modern hybrid pipeline blending Adobe Creative Cloud with AI-assisted visual exploration',
+    'Hands-on from concept and storyboarding through final sound-synced cut',
+    'Fluent across After Effects, Premiere Pro, Photoshop, and Illustrator',
   ],
   email: 'jamanashrafa@gmail.com',
   phoneDisplay: '+880 1616-292693',
   phoneHref: 'tel:+8801616292693',
   whatsappUrl: 'https://wa.link/az7zhf',
-  // Drop ashrafa-jaman-cv.pdf into public/cv/ and set cvUrl to '/cv/ashrafa-jaman-cv.pdf'
-  cvUrl: null as string | null,
-  socialLinks: [] as { label: string; href: string }[],
+  cvUrl: '/ashrafa cv.pdf',
   skillPillars: [
     {
       index: '01',
       title: 'Creative & Visual Direction',
       items: [
-        'Visualizing & Art Direction',
+        'Visual Direction',
         'Visual Storytelling',
         'Storyboarding & Framing',
-        'Graphic & Campaign Design',
+        'Campaign Concepts',
       ],
     },
     {
@@ -58,12 +56,12 @@ export const profile = {
     },
     {
       index: '03',
-      title: 'AI Creative Workflow',
+      title: 'Motion Craft',
       items: [
-        'AI Image Generation',
-        'AI Video Generation',
-        'Rapid Concept Prototyping',
-        'Mixed-Media Experimentation',
+        'Kinetic Typography',
+        '2D Cutout & Collage',
+        'Map & Explainer Animation',
+        'Title & Bumper Design',
       ],
     },
     {
@@ -73,7 +71,7 @@ export const profile = {
         '16:9 Brand & YouTube Cuts',
         '9:16 Reels, Shorts & Ads',
         '1:1 Product & Social Loops',
-        '2D Collage & Map Explainers',
+        'Caption-Led Vertical Edits',
       ],
     },
   ] satisfies SkillPillar[],
@@ -83,6 +81,6 @@ export const profile = {
     { code: 'Ps', name: 'Photoshop', role: 'Compositing' },
     { code: 'Ai', name: 'Illustrator', role: 'Vector Assets' },
     { code: 'Cc', name: 'CapCut', role: 'Social Turnaround' },
-    { code: 'Cv', name: 'Canva', role: 'Brand Systems' },
+    { code: 'Cv', name: 'Canva', role: 'Template & Social Cuts' },
   ] satisfies ToolItem[],
 };

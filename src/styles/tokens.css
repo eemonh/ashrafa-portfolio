@@ -9,26 +9,28 @@
     color-scheme: light;
   }
 
-  /* Raw palette */
+  /* Raw palette — editorial cinema, not generic warm-brand orange */
   --bg-light: #f4f1eb;
   --surface-light: #ebe6dc;
   --surface-elevated-light: #fcfaf6;
   --ink-light: #181715;
   --ink-muted-light: #56524b;
   --line-light: rgba(24, 23, 21, 0.14);
+  --control-border-light: rgba(24, 23, 21, 0.52);
   --accent-light: #b9442e;
   --accent-ink-light: #fcfaf6;
   --grain-light: 0.032;
 
-  --bg-dark: #0e0e0d;
-  --surface-dark: #161614;
-  --surface-elevated-dark: #1e1e1b;
-  --ink-dark: #f2efe9;
-  --ink-muted-dark: #aba59b;
-  --line-dark: rgba(242, 239, 233, 0.14);
-  --accent-dark: #e26d54;
-  --accent-ink-dark: #120e0d;
-  --grain-dark: 0.045;
+  --bg-dark: #0a0908;
+  --surface-dark: #141311;
+  --surface-elevated-dark: #1c1a16;
+  --ink-dark: #eae7e2;
+  --ink-muted-dark: #8a857e;
+  --line-dark: rgba(234, 231, 226, 0.22);
+  --control-border-dark: rgba(234, 231, 226, 0.35);
+  --accent-dark: #c49a6b;
+  --accent-ink-dark: #0a0908;
+  --grain-dark: 0.030;
 
   /* Resolved semantic tokens (fallback for browsers without light-dark()) */
   --bg: var(--bg-light);
@@ -37,6 +39,7 @@
   --ink: var(--ink-light);
   --ink-muted: var(--ink-muted-light);
   --line: var(--line-light);
+  --control-border: var(--control-border-light);
   --accent: var(--accent-light);
   --accent-ink: var(--accent-ink-light);
   --grain-opacity: var(--grain-light);
@@ -50,6 +53,7 @@
     --ink: var(--ink-dark);
     --ink-muted: var(--ink-muted-dark);
     --line: var(--line-dark);
+    --control-border: var(--control-border-dark);
     --accent: var(--accent-dark);
     --accent-ink: var(--accent-ink-dark);
     --grain-opacity: var(--grain-dark);
@@ -64,6 +68,7 @@
     --ink: light-dark(var(--ink-light), var(--ink-dark));
     --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
     --line: light-dark(var(--line-light), var(--line-dark));
+    --control-border: light-dark(var(--control-border-light), var(--control-border-dark));
     --accent: light-dark(var(--accent-light), var(--accent-dark));
     --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
     --scrollbar-track: light-dark(#e9e4da, #171715);
@@ -75,37 +80,37 @@
 
   &:has(> head > meta[name='color-scheme'][content='dark']) {
     --grain-opacity: var(--grain-dark);
+    --control-border: var(--control-border-dark);
   }
   &:has(> head > meta[name='color-scheme'][content='light']) {
     --grain-opacity: var(--grain-light);
+    --control-border: var(--control-border-light);
   }
 
-  /* Typography */
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Typography — editorial pairing, not the default "AI portfolio" stack */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Fluid scale (rem-based, max <= 2.5x min per WCAG resize rules) */
+  /* Fluid scale */
   --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
+  --text-sm: 0.8125rem;
   --text-base: 1rem;
-  --text-lg: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
-  --text-xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.95rem);
-  --text-2xl: clamp(2rem, 1.4rem + 2.4vw, 3.6rem);
-  --text-hero: clamp(3.15rem, 2rem + 5.2vw, 7.25rem);
+  --text-lg: 1.125rem;
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --text-hero: clamp(2.5rem, 1.8rem + 3.2vw, 4.5rem);
 
   /* Spacing & Layout */
   --gutter: clamp(1.1rem, 3vw, 3rem);
   --container-max: 90rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-pill: 999px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-pill: 0.5rem;
 
   /* Motion */
-  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-cinema: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 180ms;
-  --dur-mid: 380ms;
-  --dur-slow: 680ms;
-  --dur-xslow: 960ms;
+  --dur-fast: 150ms;
+  --dur-mid: 300ms;
+  --dur-slow: 500ms;
 }

@@ -1,8 +1,9 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import 'lenis/dist/lenis.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -15,11 +16,11 @@ interface Props {
 
 const {
   title = `${profile.name} — ${profile.roleTitle}`,
-  description = 'Graphic & Motion Designer, Visualizer, and Video Editor creating commercial spots, editorial cuts, and kinetic animations.',
+  description = 'Motion designer and video editor creating commercial spots, motion graphics, editorial cuts, and kinetic animations.',
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://ashrafajaman.pages.dev');
-const ogImageUrl = new URL('/og-card.jpg', Astro.site || 'https://ashrafajaman.pages.dev');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://ashrafa-jaman-portfolio.ashrafajaman.workers.dev');
+const ogImageUrl = new URL('/og-card.jpg', Astro.site || 'https://ashrafa-jaman-portfolio.ashrafajaman.workers.dev');
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -33,10 +34,10 @@ const personSchema = {
   knowsAbout: [
     'Motion Graphics',
     'Video Editing',
-    'Graphic Design',
+    'Motion Design',
     'Visual Storytelling',
     'Commercial Animation',
-    'Art Direction',
+    'Kinetic Typography',
   ],
 };
 ---
@@ -114,11 +115,6 @@ const personSchema = {
       });
 
       (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-
-      const root = document.documentElement;
-      lenis.on('scroll', ({ progress }) => {
-        root.style.setProperty('--scroll-progress', progress.toFixed(4));
-      });
 
       const cinemaDialog = document.getElementById('cinema-modal') as HTMLDialogElement | null;
       if (cinemaDialog) {

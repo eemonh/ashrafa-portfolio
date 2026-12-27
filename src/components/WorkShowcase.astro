@@ -1,12 +1,6 @@
 ---
-import {
-  projects,
-  categoryTabs,
-  getPreviewUrl,
-  getPreviewStartSec,
-  formatDuration,
-  formatAspectLabel,
-} from '../data/projects';
+import WorkCard from './WorkCard.astro';
+import { projects, categoryTabs } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
 const archive = projects.filter((p) => !p.featured);
@@ -16,18 +10,39 @@ const counts: Record<string, number> = {
   commercial: projects.filter((p) => p.category === 'commercial').length,
   editing: projects.filter((p) => p.category === 'editing').length,
   motion: projects.filter((p) => p.category === 'motion').length,
-  graphic: projects.filter((p) => p.category === 'graphic').length,
 };
 
 // Auto-hide empty categories so clients never see internal developer messages
 const visibleTabs = categoryTabs.filter((tab) => tab.id === 'all' || counts[tab.id] > 0);
 
 // Map featured items into balanced cinema rows on desktop (zero aspect cropping)
-const row1 = ['editing-02', 'commercial-01'].map((id) => featured.find((p) => p.id === id)!);
-const row2 = ['commercial-05', 'motion-01'].map((id) => featured.find((p) => p.id === id)!);
-const row3 = ['motion-02', 'motion-07', 'motion-10'].map((id) => featured.find((p) => p.id === id)!);
-const row4Tall = featured.find((p) => p.id === 'editing-03')!;
-const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p.id === id)!);
+const getFeatured = (id: string) => {
+  const item = featured.find((p) => p.id === id);
+  if (!item) throw new Error(`Featured project "${id}" was not found.`);
+  return item;
+};
+
+const row1 = ['editing-02', 'commercial-01'].map(getFeatured);
+const row2 = ['commercial-05', 'motion-01'].map(getFeatured);
+const row3 = ['motion-02', 'motion-07', 'motion-10'].map(getFeatured);
+const row4Tall = getFeatured('editing-03');
+const row4Stack = ['motion-09', 'editing-01'].map(getFeatured);
+
+const aspectRatio = (item: (typeof featured)[number]) => item.width / item.height;
+
+// Column weights follow poster aspect ratios so every frame in a row shares one height.
+const equalHeightColumns = (items: typeof featured) =>
+  items.map((item) => `minmax(0, ${aspectRatio(item).toFixed(4)}fr)`).join(' ');
+
+const row1Columns = equalHeightColumns(row1);
+const row2Columns = equalHeightColumns(row2);
+const row3Columns = equalHeightColumns(row3);
+
+// Editorial row: the tall portrait card flexes to match the stacked pair's height.
+// This weight keeps the portrait frame close to its natural aspect on desktop.
+const stackAspect = row4Stack.reduce((sum, item) => sum + aspectRatio(item), 0) / row4Stack.length;
+const editorialTallWeight = aspectRatio(row4Tall) * (2 / stackAspect + 0.13);
+const row4Columns = `minmax(0, ${editorialTallWeight.toFixed(4)}fr) minmax(0, 1fr)`;
 ---
 
 <section class="work-section section-rule" id="work" aria-labelledby="work-heading">
@@ -40,18 +55,17 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         </h2>
       </div>
       <p class="work-subcopy">
-        Curated commercial, editing, and motion works—click any frame to screen with sound.
+        Curated commercial, editing, and motion works—click any frame to open it in the screening room.
       </p>
     </div>
 
-    <div class="filter-bar" role="tablist" aria-label="Filter projects by discipline">
+    <div class="filter-bar" role="group" aria-label="Filter projects by discipline">
       {visibleTabs.map((tab, idx) => (
         <button
           type="button"
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-filter={tab.id}
           class:list={['filter-pill', idx === 0 && 'is-active']}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          data-filter={tab.id}
         >
           <span>{tab.label}</span>
           <span class="filter-count">{counts[tab.id]}</span>
@@ -61,314 +75,30 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
 
     <!-- Curated Editorial Screening Layout (used when viewing All Work) -->
     <div class="bento-showcase" data-bento-all>
-      <div class="bento-row bento-row-duo-ratio">
-        {row1.map((item) => (
-          <article
-            class="work-card reveal-on-scroll"
-            data-project-id={item.id}
-            data-category={item.category}
-            style={`--card-glow: ${item.accentColor}`}
-          >
-            <button
-              type="button"
-              class="card-trigger"
-              data-open-project={item.id}
-              data-preview-src={getPreviewUrl(item.id)}
-              data-preview-offset={getPreviewStartSec(item.id)}
-              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-              aria-label={`Screen ${item.title}`}
-            >
-              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
-                <img
-                  src={item.posterFile}
-                  alt={item.title}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="parallax-img"
-                />
-                <div class="hover-video-slot" aria-hidden="true"></div>
-                <div class="card-hud" aria-hidden="true">
-                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                  <span class="hud-play">
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-              <div class="card-meta">
-                <div class="card-meta-main">
-                  <h3>{item.title}</h3>
-                  <p>{item.subtitle}</p>
-                </div>
-                <div class="card-meta-side">
-                  <span class="meta-label">{item.categoryLabel}</span>
-                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
-                </div>
-              </div>
-            </button>
-          </article>
-        ))}
+      <div class="bento-row" style={`--bento-cols: ${row1Columns}`}>
+        {row1.map((item) => <WorkCard item={item} />)}
       </div>
 
-      <div class="bento-row bento-row-two">
-        {row2.map((item) => (
-          <article
-            class="work-card reveal-on-scroll"
-            data-project-id={item.id}
-            data-category={item.category}
-            style={`--card-glow: ${item.accentColor}`}
-          >
-            <button
-              type="button"
-              class="card-trigger"
-              data-open-project={item.id}
-              data-preview-src={getPreviewUrl(item.id)}
-              data-preview-offset={getPreviewStartSec(item.id)}
-              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-              aria-label={`Screen ${item.title}`}
-            >
-              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
-                <img
-                  src={item.posterFile}
-                  alt={item.title}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="parallax-img"
-                />
-                <div class="hover-video-slot" aria-hidden="true"></div>
-                <div class="card-hud" aria-hidden="true">
-                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                  <span class="hud-play">
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-              <div class="card-meta">
-                <div class="card-meta-main">
-                  <h3>{item.title}</h3>
-                  <p>{item.subtitle}</p>
-                </div>
-                <div class="card-meta-side">
-                  <span class="meta-label">{item.categoryLabel}</span>
-                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
-                </div>
-              </div>
-            </button>
-          </article>
-        ))}
+      <div class="bento-row" style={`--bento-cols: ${row2Columns}`}>
+        {row2.map((item) => <WorkCard item={item} />)}
       </div>
 
-      <div class="bento-row bento-row-three">
-        {row3.map((item) => (
-          <article
-            class="work-card reveal-on-scroll"
-            data-project-id={item.id}
-            data-category={item.category}
-            style={`--card-glow: ${item.accentColor}`}
-          >
-            <button
-              type="button"
-              class="card-trigger"
-              data-open-project={item.id}
-              data-preview-src={getPreviewUrl(item.id)}
-              data-preview-offset={getPreviewStartSec(item.id)}
-              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-              aria-label={`Screen ${item.title}`}
-            >
-              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
-                <img
-                  src={item.posterFile}
-                  alt={item.title}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="parallax-img"
-                />
-                <div class="hover-video-slot" aria-hidden="true"></div>
-                <div class="card-hud" aria-hidden="true">
-                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                  <span class="hud-play">
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-              <div class="card-meta">
-                <div class="card-meta-main">
-                  <h3>{item.title}</h3>
-                  <p>{item.subtitle}</p>
-                </div>
-                <div class="card-meta-side">
-                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
-                </div>
-              </div>
-            </button>
-          </article>
-        ))}
+      <div class="bento-row" style={`--bento-cols: ${row3Columns}`}>
+        {row3.map((item) => <WorkCard item={item} />)}
       </div>
 
-      <div class="bento-row bento-row-editorial">
-        <article
-          class="work-card reveal-on-scroll"
-          data-project-id={row4Tall.id}
-          data-category={row4Tall.category}
-          style={`--card-glow: ${row4Tall.accentColor}`}
-        >
-          <button
-            type="button"
-            class="card-trigger"
-            data-open-project={row4Tall.id}
-            data-preview-src={getPreviewUrl(row4Tall.id)}
-            data-preview-offset={getPreviewStartSec(row4Tall.id)}
-            data-reticle-label={`SCREEN · ${formatDuration(row4Tall.durationSec)}`}
-            aria-label={`Screen ${row4Tall.title}`}
-          >
-            <div class="card-media card-media-tall" style={`aspect-ratio: ${row4Tall.width} / ${row4Tall.height}`}>
-              <img
-                src={row4Tall.posterFile}
-                alt={row4Tall.title}
-                width={row4Tall.width}
-                height={row4Tall.height}
-                loading="lazy"
-                decoding="async"
-                class="parallax-img"
-              />
-              <div class="hover-video-slot" aria-hidden="true"></div>
-              <div class="card-hud" aria-hidden="true">
-                <span class="hud-chip">{row4Tall.frame} · 9:16 REEL</span>
-                <span class="hud-play">
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                  </svg>
-                </span>
-              </div>
-            </div>
-            <div class="card-meta">
-              <div class="card-meta-main">
-                <h3>{row4Tall.title}</h3>
-                <p>{row4Tall.subtitle}</p>
-              </div>
-              <div class="card-meta-side">
-                <span class="meta-label">{row4Tall.categoryLabel}</span>
-                <span class="meta-label">{formatDuration(row4Tall.durationSec)}</span>
-              </div>
-            </div>
-          </button>
-        </article>
+      <div class="bento-row bento-row-editorial" style={`--bento-cols: ${row4Columns}`}>
+        <WorkCard item={row4Tall} tall />
 
         <div class="bento-stack">
-          {row4Stack.map((item) => (
-            <article
-              class="work-card reveal-on-scroll"
-              data-project-id={item.id}
-              data-category={item.category}
-              style={`--card-glow: ${item.accentColor}`}
-            >
-              <button
-                type="button"
-                class="card-trigger"
-                data-open-project={item.id}
-                data-preview-src={getPreviewUrl(item.id)}
-              data-preview-offset={getPreviewStartSec(item.id)}
-                data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-                aria-label={`Screen ${item.title}`}
-              >
-                <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
-                  <img
-                    src={item.posterFile}
-                    alt={item.title}
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                    class="parallax-img"
-                  />
-                  <div class="hover-video-slot" aria-hidden="true"></div>
-                  <div class="card-hud" aria-hidden="true">
-                    <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                    <span class="hud-play">
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                        <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                      </svg>
-                    </span>
-                  </div>
-                </div>
-                <div class="card-meta">
-                  <div class="card-meta-main">
-                    <h3>{item.title}</h3>
-                    <p>{item.subtitle}</p>
-                  </div>
-                  <div class="card-meta-side">
-                    <span class="meta-label">{item.categoryLabel}</span>
-                    <span class="meta-label">{formatDuration(item.durationSec)}</span>
-                  </div>
-                </div>
-              </button>
-            </article>
-          ))}
+          {row4Stack.map((item) => <WorkCard item={item} />)}
         </div>
       </div>
     </div>
 
     <!-- Flat Filtered Grid (cards morph cleanly from Bento via dynamic card-${id} VT names) -->
     <div class="filtered-grid" data-filtered-grid hidden>
-      {projects.map((item) => (
-        <article
-          class="work-card filtered-item"
-          data-project-id={item.id}
-          data-category={item.category}
-          style={`--card-glow: ${item.accentColor}`}
-        >
-          <button
-            type="button"
-            class="card-trigger"
-            data-open-project={item.id}
-            data-preview-src={getPreviewUrl(item.id)}
-                  data-preview-offset={getPreviewStartSec(item.id)}
-            data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-            aria-label={`Screen ${item.title}`}
-          >
-            <div class="card-media filtered-media">
-              <img
-                src={item.posterFile}
-                alt={item.title}
-                width={item.width}
-                height={item.height}
-                loading="lazy"
-                decoding="async"
-                class={item.aspect === 'portrait' ? 'fit-contain' : ''}
-              />
-              <div class="hover-video-slot" aria-hidden="true"></div>
-              <div class="card-hud" aria-hidden="true">
-                <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                <span class="hud-play">
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                  </svg>
-                </span>
-              </div>
-            </div>
-            <div class="card-meta">
-              <div class="card-meta-main">
-                <h3>{item.title}</h3>
-                <p>{item.subtitle}</p>
-              </div>
-              <div class="card-meta-side">
-                <span class="meta-label">{formatDuration(item.durationSec)}</span>
-              </div>
-            </div>
-          </button>
-        </article>
-      ))}
+      {projects.map((item) => <WorkCard item={item} variant="filtered" />)}
     </div>
 
     <!-- Smoothly Animated Expandable Contact Sheet Archive (Frames 11–19) -->
@@ -382,43 +112,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       </summary>
 
       <div class="archive-grid">
-        {archive.map((item, idx) => (
-          <article class="archive-card" style={`--card-glow: ${item.accentColor}; --card-idx: ${idx}`}>
-            <button
-              type="button"
-              class="card-trigger"
-              data-open-project={item.id}
-              data-preview-src={getPreviewUrl(item.id)}
-              data-preview-offset={getPreviewStartSec(item.id)}
-              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
-              aria-label={`Screen archive reel ${item.title}`}
-            >
-              <div class="archive-media">
-                <img
-                  src={item.posterFile}
-                  alt={item.title}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  decoding="async"
-                  class={item.aspect === 'portrait' ? 'fit-contain' : ''}
-                />
-                <div class="card-hud compact-hud" aria-hidden="true">
-                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
-                  <span class="hud-play small-play">
-                    <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
-                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-              <div class="archive-meta">
-                <h4>{item.title}</h4>
-                <span class="meta-label">{formatDuration(item.durationSec)}</span>
-              </div>
-            </button>
-          </article>
-        ))}
+        {archive.map((item, idx) => <WorkCard item={item} variant="archive" index={idx} />)}
       </div>
     </details>
   </div>
@@ -426,7 +120,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   <!-- Contextual inertia cursor reticle for fine desktop pointers -->
   <div class="cursor-reticle" data-cursor-reticle aria-hidden="true">
     <span class="reticle-dot"></span>
-    <span data-reticle-text>SCREEN</span>
+    <span data-reticle-text>PLAY</span>
   </div>
 </section>
 
@@ -481,7 +175,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     min-block-size: 2.35rem;
     padding: 0.4rem 1rem;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-border);
     background-color: transparent;
     color: var(--ink-muted);
     font-size: var(--text-sm);
@@ -523,25 +217,13 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
 
   .bento-row {
     display: grid;
+    grid-template-columns: var(--bento-cols, repeat(auto-fit, minmax(0, 1fr)));
     gap: clamp(1.25rem, 2.4vw, 2rem);
     align-items: start;
     min-inline-size: 0;
   }
 
-  .bento-row-duo-ratio {
-    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
-  }
-
-  .bento-row-two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bento-row-three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .bento-row-editorial {
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
     align-items: stretch;
   }
 
@@ -549,198 +231,6 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     display: grid;
     gap: clamp(1.25rem, 2.4vw, 2rem);
     align-content: space-between;
-  }
-
-  .work-card {
-    view-transition-class: work-card;
-    min-inline-size: 0;
-    transition:
-      opacity var(--dur-mid) var(--ease-cinema),
-      filter var(--dur-mid) var(--ease-cinema);
-  }
-
-  /* Pure-CSS sibling dimming — focuses attention on hovered frame */
-  @media (hover: hover) and (pointer: fine) {
-    .bento-showcase:has(.work-card:hover) .work-card:not(:hover),
-    .filtered-grid:has(.work-card:hover) .work-card:not(:hover),
-    .archive-grid:has(.archive-card:hover) .archive-card:not(:hover) {
-      opacity: 0.42;
-      filter: saturate(0.72);
-    }
-  }
-
-  .card-trigger {
-    display: block;
-    inline-size: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .card-media {
-    position: relative;
-    inline-size: 100%;
-    overflow: hidden;
-    border-radius: var(--radius-sm);
-    background-color: #141412;
-    border: 1px solid var(--line);
-    transition:
-      border-color var(--dur-mid) var(--ease-cinema),
-      box-shadow var(--dur-mid) var(--ease-cinema);
-  }
-
-  .card-trigger:hover .card-media {
-    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 55%, var(--line));
-    box-shadow: 0 18px 46px -22px color-mix(in srgb, var(--card-glow, var(--accent)) 60%, transparent);
-  }
-
-  .card-media-tall {
-    max-block-size: 52rem;
-    margin-inline: auto;
-  }
-
-  .card-media img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-slow) var(--ease-cinema);
-  }
-
-  /* Subtle scroll-linked inner-frame cinema parallax */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      @keyframes inner-frame-parallax {
-        from { transform: scale(1.1) translateY(-3.5%); }
-        to { transform: scale(1.1) translateY(3.5%); }
-      }
-
-      .card-media .parallax-img {
-        animation: inner-frame-parallax auto linear both;
-        animation-timeline: view();
-        animation-range: entry 0% exit 100%;
-      }
-    }
-  }
-
-  .card-media img.fit-contain {
-    object-fit: contain;
-    background-color: #111110;
-  }
-
-  .hover-video-slot {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--dur-mid) var(--ease-cinema);
-  }
-
-  .hover-video-slot :global(video) {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  .card-trigger.is-previewing .hover-video-slot {
-    opacity: 1;
-  }
-
-  .card-hud {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 0.75rem;
-    background: linear-gradient(
-      to bottom,
-      rgba(12, 12, 11, 0.55) 0%,
-      transparent 34%,
-      transparent 72%,
-      rgba(12, 12, 11, 0.35) 100%
-    );
-    pointer-events: none;
-  }
-
-  .hud-chip {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 500;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
-    padding: 0.28rem 0.6rem;
-    border-radius: var(--radius-pill);
-    background: rgba(14, 14, 13, 0.74);
-    color: #f2efe9;
-    backdrop-filter: blur(8px);
-  }
-
-  .hud-play {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2.35rem;
-    block-size: 2.35rem;
-    border-radius: 50%;
-    background: rgba(14, 14, 13, 0.78);
-    color: #f2efe9;
-    border: 1px solid rgba(242, 239, 233, 0.28);
-    backdrop-filter: blur(8px);
-    transition:
-      transform var(--dur-fast) var(--ease-cinema),
-      opacity var(--dur-fast) var(--ease-cinema),
-      background-color var(--dur-fast) var(--ease-cinema),
-      border-color var(--dur-fast) var(--ease-cinema);
-  }
-
-  /* On fine desktop pointers, contextual floating reticle takes over on hover */
-  @media (hover: hover) and (pointer: fine) {
-    .card-trigger:hover .hud-play {
-      opacity: 0;
-      transform: scale(0.85);
-    }
-  }
-
-  .card-trigger:hover .card-media img:not(.parallax-img) {
-    transform: scale(1.03);
-  }
-
-  .card-meta {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block-start: 0.75rem;
-  }
-
-  .card-meta-main {
-    min-inline-size: 0;
-  }
-
-  .card-meta-main h3 {
-    margin: 0;
-    font-size: clamp(1rem, 0.96rem + 0.22vw, 1.15rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  .card-meta-main p {
-    margin: 0.18rem 0 0;
-    font-size: var(--text-sm);
-    color: var(--ink-muted);
-  }
-
-  .card-meta-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.12rem;
-    flex-shrink: 0;
-    text-align: end;
   }
 
   /* Filtered flat grid */
@@ -751,13 +241,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   }
 
   .filtered-grid[hidden],
-  .bento-showcase[hidden],
-  .filtered-item[hidden] {
+  .bento-showcase[hidden] {
     display: none;
-  }
-
-  .filtered-media {
-    aspect-ratio: 16 / 10;
   }
 
   /* Smoothly Animated Contact Sheet Archive Drawer (animate-to-intrinsic-sizes pattern) */
@@ -839,89 +324,6 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     padding-block-end: 2rem;
   }
 
-  .archive-card {
-    min-inline-size: 0;
-    transition:
-      opacity var(--dur-mid) var(--ease-cinema),
-      filter var(--dur-mid) var(--ease-cinema);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .archive-drawer[open] .archive-card {
-      animation: archive-stagger 480ms var(--ease-expo) calc(var(--card-idx, 0) * 40ms) both;
-    }
-  }
-
-  @keyframes archive-stagger {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .archive-media {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-radius: var(--radius-sm);
-    background-color: #141412;
-    border: 1px solid var(--line);
-    transition: border-color var(--dur-mid) var(--ease-cinema);
-  }
-
-  .archive-card .card-trigger:hover .archive-media {
-    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 60%, var(--line));
-  }
-
-  .archive-media img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-mid) var(--ease-cinema);
-  }
-
-  .archive-media img.fit-contain {
-    object-fit: contain;
-    background-color: #111110;
-  }
-
-  .archive-card .card-trigger:hover .archive-media img {
-    transform: scale(1.04);
-  }
-
-  .compact-hud {
-    padding: 0.5rem;
-  }
-
-  .small-play {
-    inline-size: 1.8rem;
-    block-size: 1.8rem;
-  }
-
-  .archive-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-block-start: 0.5rem;
-    min-inline-size: 0;
-  }
-
-  .archive-meta h4 {
-    margin: 0;
-    min-inline-size: 0;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   /* Contextual inertia cursor reticle (desktop fine pointer only) */
   .cursor-reticle {
     position: fixed;
@@ -934,11 +336,9 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     pointer-events: none;
     padding: 0.38rem 0.74rem;
     border-radius: var(--radius-pill);
-    background-color: rgba(14, 14, 13, 0.88);
-    color: #f2efe9;
-    border: 1px solid rgba(242, 239, 233, 0.24);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background-color: rgba(10, 9, 8, 0.93);
+    color: var(--ink-dark);
+    border: 1px solid rgba(234, 231, 226, 0.24);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
@@ -955,7 +355,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     inline-size: 0.4rem;
     block-size: 0.4rem;
     border-radius: 50%;
-    background-color: #e26d54;
+    background-color: var(--accent-dark);
     flex-shrink: 0;
   }
 
@@ -971,19 +371,12 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   }
 
   @media (max-width: 900px) {
-    .bento-row-duo-ratio,
-    .bento-row-two,
-    .bento-row-three,
-    .bento-row-editorial {
+    .bento-row {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .bento-stack {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .card-media-tall {
-      max-inline-size: 24rem;
     }
   }
 </style>
@@ -1006,7 +399,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     tabs.forEach((t) => {
       const active = t.dataset.filter === cat;
       t.classList.toggle('is-active', active);
-      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
     if (!bentoAll || !filteredGrid || !archiveDrawer) return;
@@ -1059,21 +452,42 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     });
   });
 
-  // Zero-upfront-bandwidth silent hover preview on both work cards and hero peek strip
+  // Silent hover preview on work cards and the hero peek strip
   const canHoverFine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const saveData = Boolean(
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+  );
 
-  if (canHoverFine && allowMotion) {
+  if (canHoverFine && !saveData) {
+    let activePreviewTeardown: (() => void) | null = null;
+
+    const stopActivePreview = () => {
+      const teardown = activePreviewTeardown;
+      activePreviewTeardown = null;
+      teardown?.();
+    };
+
+    window.addEventListener('scroll', stopActivePreview, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopActivePreview();
+    });
+
     document.querySelectorAll<HTMLButtonElement>('[data-preview-src]').forEach((trigger) => {
       let timer: number | undefined;
       let activeVideo: HTMLVideoElement | null = null;
-      const slot = trigger.querySelector<HTMLElement>('.hover-video-slot');
+      const card =
+        trigger.closest<HTMLElement>('.work-card, .archive-card, .peek-card') ?? trigger;
+      const slot = card.querySelector<HTMLElement>('.hover-video-slot');
       const src = trigger.dataset.previewSrc;
       if (!slot || !src) return;
 
       const teardownPreview = () => {
-        if (timer) clearTimeout(timer);
-        trigger.classList.remove('is-previewing');
+        if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+        if (activePreviewTeardown === teardownPreview) activePreviewTeardown = null;
+        card.classList.remove('is-previewing');
         if (activeVideo) {
           activeVideo.pause();
           activeVideo.removeAttribute('src');
@@ -1084,7 +498,11 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       };
 
       trigger.addEventListener('pointerenter', () => {
+        stopActivePreview();
+        activePreviewTeardown = teardownPreview;
         timer = window.setTimeout(() => {
+          timer = undefined;
+          if (activePreviewTeardown !== teardownPreview) return;
           const v = document.createElement('video');
           v.src = src;
           v.muted = true;
@@ -1095,7 +513,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
             'canplay',
             () => {
               if (activeVideo !== v) return;
-              trigger.classList.add('is-previewing');
+              card.classList.add('is-previewing');
               v.play().catch(() => {});
             },
             { once: true },
@@ -1121,48 +539,70 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       let ty = 0;
       let cx = 0;
       let cy = 0;
-      let active = false;
+      let reticleVisible = false;
       let raf = 0;
 
       const paintReticle = () => {
         cx += (tx - cx) * 0.22;
         cy += (ty - cy) * 0.22;
         reticle.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-        if (active || Math.hypot(tx - cx, ty - cy) > 0.5) {
-          raf = requestAnimationFrame(paintReticle);
-        } else {
-          raf = 0;
-        }
+        raf = Math.hypot(tx - cx, ty - cy) > 0.5 ? requestAnimationFrame(paintReticle) : 0;
       };
 
       const hideReticle = () => {
-        active = false;
+        if (!reticleVisible) return;
+        reticleVisible = false;
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
         reticle.classList.remove('is-visible');
       };
 
       document.querySelectorAll<HTMLElement>('[data-reticle-label]').forEach((card) => {
         const media = card.querySelector<HTMLElement>('.card-media, .archive-media');
         if (!media) return;
-        const label = card.dataset.reticleLabel || 'SCREEN';
+        const label = card.dataset.reticleLabel || 'PLAY';
 
-        media.addEventListener('pointerenter', (e) => {
+        const isOverMedia = (e: PointerEvent) => {
+          const rect = media.getBoundingClientRect();
+          return (
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom
+          );
+        };
+
+        const showAt = (e: PointerEvent) => {
           tx = cx = e.clientX;
           ty = cy = e.clientY;
           reticleText.textContent = label;
           reticle.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-          active = true;
+          reticleVisible = true;
           reticle.classList.add('is-visible');
-          if (!raf) raf = requestAnimationFrame(paintReticle);
+        };
+
+        card.addEventListener('pointerenter', (e) => {
+          if (isOverMedia(e)) showAt(e);
         });
 
-        media.addEventListener('pointermove', (e) => {
+        card.addEventListener('pointermove', (e) => {
+          if (!isOverMedia(e)) {
+            hideReticle();
+            return;
+          }
+          if (!reticleVisible) {
+            showAt(e);
+            return;
+          }
           tx = e.clientX;
           ty = e.clientY;
           if (!raf) raf = requestAnimationFrame(paintReticle);
         });
 
-        media.addEventListener('pointerleave', hideReticle);
-        media.addEventListener('click', hideReticle);
+        card.addEventListener('pointerleave', hideReticle);
+        card.addEventListener('click', hideReticle);
       });
 
       window.addEventListener('scroll', hideReticle, { passive: true });

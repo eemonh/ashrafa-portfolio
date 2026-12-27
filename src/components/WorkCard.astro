@@ -1,0 +1,466 @@
+---
+import {
+  getPreviewUrl,
+  getPreviewStartSec,
+  formatDuration,
+  formatAspectLabel,
+  type ProjectItem,
+} from '../data/projects';
+
+interface Props {
+  item: ProjectItem;
+  variant?: 'bento' | 'filtered' | 'archive';
+  tall?: boolean;
+  index?: number;
+}
+
+const { item, variant = 'bento', tall = false, index = 0 } = Astro.props;
+
+const isArchive = variant === 'archive';
+const isBento = variant === 'bento';
+const durationLabel = formatDuration(item.durationSec);
+const aspectLabel = formatAspectLabel(item.width, item.height);
+
+const cardClass =
+  variant === 'archive'
+    ? 'archive-card'
+    : variant === 'filtered'
+      ? 'work-card filtered-item'
+      : 'work-card reveal-on-scroll';
+
+const cardStyle = [
+  `--card-glow: ${item.accentColor}`,
+  `--card-poster: url('${item.posterFile}')`,
+  isArchive ? `--card-idx: ${index}` : '',
+]
+  .filter(Boolean)
+  .join('; ');
+
+const mediaClass =
+  variant === 'archive'
+    ? 'archive-media'
+    : variant === 'filtered'
+      ? 'card-media filtered-media'
+      : tall
+        ? 'card-media card-media-tall'
+        : 'card-media';
+
+const imageClass = isBento
+  ? 'parallax-img'
+  : item.aspect === 'portrait'
+    ? 'fit-contain'
+    : '';
+
+const hudLabel = isBento && tall ? `${item.frame} · ${aspectLabel} REEL` : `${item.frame} · ${aspectLabel}`;
+
+const mediaStyle = isBento ? `--media-ratio: ${item.width} / ${item.height}` : undefined;
+
+const playLabel = isArchive
+  ? `Play archive reel ${item.title} — ${item.categoryLabel}, ${durationLabel}`
+  : `Play ${item.title} — ${item.subtitle}, ${item.categoryLabel}, ${durationLabel}`;
+---
+
+<article
+  class={cardClass}
+  data-project-id={item.id}
+  data-category={item.category}
+  data-reticle-label={`PLAY · ${durationLabel}`}
+  style={cardStyle}
+>
+  <div class={mediaClass} style={mediaStyle}>
+    <img
+      src={item.posterFile}
+      alt={item.title}
+      width={item.width}
+      height={item.height}
+      loading="lazy"
+      decoding="async"
+      class={imageClass || undefined}
+    />
+    {!isArchive && <div class="hover-video-slot" aria-hidden="true"></div>}
+    <div class:list={['card-hud', isArchive && 'compact-hud']} aria-hidden="true">
+      <span class="hud-chip">{hudLabel}</span>
+      <span class:list={['hud-play', isArchive && 'small-play']}>
+        <svg
+          width={isArchive ? 10 : 13}
+          height={isArchive ? 10 : 13}
+          viewBox="0 0 16 16"
+          fill="currentColor"
+        >
+          <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  {isArchive ? (
+    <div class="archive-meta">
+      <h3>{item.title}</h3>
+      <span class="meta-label">{durationLabel}</span>
+    </div>
+  ) : (
+    <div class="card-meta">
+      <div class="card-meta-main">
+        <h3>{item.title}</h3>
+        <p>{item.subtitle}</p>
+      </div>
+      <div class="card-meta-side">
+        {variant === 'bento' && <span class="meta-label meta-category">{item.categoryLabel}</span>}
+        <span class="meta-label">{durationLabel}</span>
+      </div>
+    </div>
+  )}
+
+  <button
+    type="button"
+    class="card-trigger"
+    data-open-project={item.id}
+    data-preview-src={isArchive ? undefined : getPreviewUrl(item.id)}
+    data-preview-offset={isArchive ? undefined : getPreviewStartSec(item.id)}
+  >
+    <span class="sr-only">{playLabel}</span>
+  </button>
+</article>
+
+<style>
+  .work-card {
+    position: relative;
+    view-transition-class: work-card;
+    min-inline-size: 0;
+    transition: opacity var(--dur-mid) var(--ease-cinema);
+  }
+
+  /* Pure-CSS sibling dimming — focuses attention on hovered frame */
+  @media (hover: hover) and (pointer: fine) {
+    :global(.bento-showcase:has(.work-card:hover)) .work-card:not(:hover),
+    :global(.filtered-grid:has(.work-card:hover)) .work-card:not(:hover),
+    :global(.archive-grid:has(.archive-card:hover)) .archive-card:not(:hover) {
+      opacity: 0.44;
+    }
+  }
+
+  .card-trigger {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .card-trigger:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .card-media {
+    position: relative;
+    isolation: isolate;
+    inline-size: 100%;
+    aspect-ratio: var(--media-ratio, auto);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #141412;
+    border: 1px solid var(--line);
+    transition:
+      border-color var(--dur-mid) var(--ease-cinema),
+      box-shadow var(--dur-mid) var(--ease-cinema);
+  }
+
+  .work-card:hover .card-media,
+  .work-card:focus-within .card-media {
+    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 55%, var(--line));
+    box-shadow: 0 18px 46px -22px color-mix(in srgb, var(--card-glow, var(--accent)) 60%, transparent);
+  }
+
+  .card-media-tall {
+    margin-inline: auto;
+  }
+
+  /* Editorial row: portrait frame flexes to align its bottom with the stacked pair */
+  :global(.bento-row-editorial) > .work-card:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(.bento-row-editorial) > .work-card:first-child .card-media-tall {
+    flex: 1 1 0;
+    min-block-size: 0;
+    aspect-ratio: auto;
+  }
+
+  .card-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-slow) var(--ease-cinema);
+  }
+
+  /* Subtle scroll-linked inner-frame cinema parallax */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes inner-frame-parallax {
+        from { transform: scale(1.1) translateY(-3.5%); }
+        to { transform: scale(1.1) translateY(3.5%); }
+      }
+
+      .card-media .parallax-img {
+        animation: inner-frame-parallax auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+
+  .card-media img.fit-contain {
+    object-fit: contain;
+    background-color: transparent;
+  }
+
+  /* Blurred poster fill for portrait cards letterboxed in uniform frames */
+  .filtered-media:has(img.fit-contain)::before,
+  .archive-media:has(img.fit-contain)::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    z-index: -1;
+    background-image: var(--card-poster);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: blur(20px) saturate(1.15) brightness(0.55);
+    pointer-events: none;
+  }
+
+  .hover-video-slot {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-mid) var(--ease-cinema);
+  }
+
+  .hover-video-slot :global(video) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .work-card.is-previewing .hover-video-slot {
+    opacity: 1;
+  }
+
+  .card-hud {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: linear-gradient(
+      to bottom,
+      rgba(12, 12, 11, 0.55) 0%,
+      transparent 34%,
+      transparent 72%,
+      rgba(12, 12, 11, 0.35) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hud-chip {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    padding: 0.28rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: rgba(10, 9, 8, 0.84);
+    color: var(--ink-dark);
+  }
+
+  .hud-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: 50%;
+    background: rgba(10, 9, 8, 0.86);
+    color: var(--ink-dark);
+    border: 1px solid rgba(234, 231, 226, 0.28);
+    transition:
+      transform var(--dur-fast) var(--ease-cinema),
+      opacity var(--dur-fast) var(--ease-cinema),
+      background-color var(--dur-fast) var(--ease-cinema),
+      border-color var(--dur-fast) var(--ease-cinema);
+  }
+
+  /* On fine desktop pointers, contextual floating reticle takes over on hover */
+  @media (hover: hover) and (pointer: fine) {
+    .work-card:hover .hud-play,
+    .work-card:focus-within .hud-play {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
+
+  .work-card:hover .card-media img:not(.parallax-img),
+  .work-card:focus-within .card-media img:not(.parallax-img) {
+    transform: scale(1.03);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: 0.75rem;
+  }
+
+  .card-meta-main {
+    min-inline-size: 0;
+  }
+
+  .card-meta-main h3 {
+    margin: 0;
+    font-size: clamp(1rem, 0.96rem + 0.22vw, 1.15rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .card-meta-main p {
+    margin: 0.18rem 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .card-meta-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.12rem;
+    flex-shrink: 0;
+    text-align: end;
+  }
+
+  /* Uniform frames in the filtered grid & archive contact sheet */
+  .filtered-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .filtered-item[hidden] {
+    display: none;
+  }
+
+  .archive-card {
+    position: relative;
+    min-inline-size: 0;
+    transition:
+      opacity var(--dur-mid) var(--ease-cinema),
+      filter var(--dur-mid) var(--ease-cinema);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.archive-drawer[open]) .archive-card {
+      animation: archive-stagger 480ms var(--ease-expo) calc(var(--card-idx, 0) * 40ms) both;
+    }
+  }
+
+  @keyframes archive-stagger {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .archive-media {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #141412;
+    border: 1px solid var(--line);
+    transition: border-color var(--dur-mid) var(--ease-cinema);
+  }
+
+  .archive-card:hover .archive-media,
+  .archive-card:focus-within .archive-media {
+    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 60%, var(--line));
+  }
+
+  .archive-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-mid) var(--ease-cinema);
+  }
+
+  .archive-media img.fit-contain {
+    object-fit: contain;
+    background-color: transparent;
+  }
+
+  .archive-card:hover .archive-media img,
+  .archive-card:focus-within .archive-media img {
+    transform: scale(1.04);
+  }
+
+  .compact-hud {
+    padding: 0.5rem;
+  }
+
+  .small-play {
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+  }
+
+  .archive-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-start: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .archive-meta h3 {
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Narrow desktop / tablet: free metadata width so titles wrap evenly */
+  @media (max-width: 1180px) {
+    .meta-category {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .card-media-tall {
+      max-inline-size: 24rem;
+    }
+
+    :global(.bento-row-editorial) > .work-card:first-child .card-media-tall {
+      flex: none;
+      aspect-ratio: var(--media-ratio);
+    }
+  }
+</style>

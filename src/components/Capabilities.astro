@@ -1,9 +1,9 @@
 ---
 import { profile } from '../data/profile';
-import { projects, getPreviewUrl, getPreviewStartSec, formatDuration } from '../data/projects';
+import { projects, getPreviewUrl, formatDuration } from '../data/projects';
 
 // Map each capability pillar to a signature reel for live hover preview & click-to-screen
-const pillarReelIds = ['commercial-01', 'motion-01', 'editing-02', 'editing-03'];
+const pillarReelIds = ['commercial-01', 'editing-02', 'motion-01', 'editing-03'];
 
 const pillarRows = profile.skillPillars.map((pillar, idx) => {
   const sample =
@@ -18,27 +18,23 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       <div>
         <p class="meta-label">Skills &amp; Pipeline</p>
         <h2 id="cap-heading" class="display-serif section-title">
-          Craft, <em>Motion</em> &amp; Tools
+          Craft, Motion &amp; Tools
         </h2>
       </div>
       <p class="cap-subcopy">
-        From storyboarding and key visual direction to fast social cuts and AI-assisted exploration—hover any discipline to preview a reel.
+        From storyboarding and visual direction to social-ready cuts and finished motion pieces—hover any discipline to preview a sample reel.
       </p>
     </div>
 
     <div class="pillars-list" data-cap-list>
       {pillarRows.map(({ pillar, sample }) => (
-        <button
-          type="button"
+        <article
           class="pillar-row reveal-on-scroll"
-          data-open-project={sample?.id}
           data-cap-poster={sample?.posterFile}
           data-cap-preview={sample ? getPreviewUrl(sample.id) : ''}
-          data-cap-offset={sample ? getPreviewStartSec(sample.id) : 0}
           data-cap-title={sample?.title}
           data-cap-meta={sample ? `${sample.frame} · ${formatDuration(sample.durationSec)}` : ''}
-          data-cap-glow={sample?.accentColor || '#e26d54'}
-          aria-label={`${pillar.title} — screen sample reel: ${sample?.title ?? ''}`}
+          data-cap-glow={sample?.accentColor || '#c49a6b'}
         >
           <span class="meta-label pillar-idx">{pillar.index}</span>
 
@@ -58,7 +54,16 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
           </ul>
 
           <span class="pillar-arrow" aria-hidden="true">↗</span>
-        </button>
+
+          <button
+            type="button"
+            class="pillar-trigger"
+            data-open-project={sample?.id}
+            aria-label={`${pillar.title} — play sample reel: ${sample?.title ?? ''}. Includes ${pillar.items.join(', ')}.`}
+          >
+            <span class="sr-only">Play sample reel</span>
+          </button>
+        </article>
       ))}
     </div>
 
@@ -66,13 +71,14 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       <div class="tools-heading">
         <div>
           <p class="meta-label tools-label">Primary Stack</p>
-          <p class="tools-note">Hybrid Adobe + AI pipeline</p>
+          <p class="tools-note">Editing, motion &amp; design stack</p>
         </div>
         <button
           type="button"
           class="marquee-toggle"
           data-marquee-toggle
           aria-label="Pause scrolling tools"
+          aria-pressed="false"
         >
           <svg class="icon-pause" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M4 2.5h3v11H4zm5 0h3v11H9z" />
@@ -154,7 +160,7 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
   <!-- Inertia-Tracked Floating Reel Preview (desktop fine pointers only) -->
   <div class="cap-float-preview" data-cap-float aria-hidden="true">
     <div class="float-media">
-      <img data-float-poster src="" alt="" width="320" height="200" />
+      <div class="float-poster" data-float-poster></div>
       <video data-float-video muted loop playsinline preload="none"></video>
     </div>
     <div class="float-caption">
@@ -210,11 +216,26 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     border-block-end: 1px solid var(--line);
     background: transparent;
     text-align: start;
-    cursor: pointer;
     color: inherit;
     transition:
       opacity var(--dur-mid) var(--ease-cinema),
       border-color var(--dur-mid) var(--ease-cinema);
+  }
+
+  .pillar-trigger {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .pillar-trigger:focus-visible {
+    outline-offset: -3px;
   }
 
   .pillar-row::after {
@@ -230,7 +251,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
   }
 
   .pillar-row:hover::after,
-  .pillar-row:focus-visible::after {
+  .pillar-row:focus-visible::after,
+  .pillar-row:has(.pillar-trigger:focus-visible)::after {
     transform: scaleX(1);
   }
 
@@ -238,6 +260,11 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     .pillars-list:has(.pillar-row:hover) .pillar-row:not(:hover) {
       opacity: 0.38;
     }
+  }
+
+  .pillars-list:has(.pillar-trigger:focus-visible)
+    .pillar-row:not(:has(.pillar-trigger:focus-visible)) {
+    opacity: 0.38;
   }
 
   .pillar-idx {
@@ -263,7 +290,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       color var(--dur-fast) var(--ease-cinema);
   }
 
-  .pillar-row:hover .pillar-title {
+  .pillar-row:hover .pillar-title,
+  .pillar-row:has(.pillar-trigger:focus-visible) .pillar-title {
     transform: translateX(8px);
     color: var(--accent);
   }
@@ -277,7 +305,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       opacity var(--dur-fast) var(--ease-cinema);
   }
 
-  .pillar-row:hover .pillar-sample {
+  .pillar-row:hover .pillar-sample,
+  .pillar-row:has(.pillar-trigger:focus-visible) .pillar-sample {
     transform: translateX(8px);
     opacity: 1;
     color: var(--ink);
@@ -311,7 +340,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     transition: background-color var(--dur-fast) var(--ease-cinema);
   }
 
-  .pillar-row:hover .pillar-items li::before {
+  .pillar-row:hover .pillar-items li::before,
+  .pillar-row:has(.pillar-trigger:focus-visible) .pillar-items li::before {
     background-color: var(--accent);
   }
 
@@ -333,7 +363,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       color var(--dur-fast) var(--ease-cinema);
   }
 
-  .pillar-row:hover .pillar-arrow {
+  .pillar-row:hover .pillar-arrow,
+  .pillar-row:has(.pillar-trigger:focus-visible) .pillar-arrow {
     transform: translate(2px, -2px);
     background-color: var(--accent);
     border-color: var(--accent);
@@ -374,7 +405,7 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     min-block-size: 2rem;
     padding: 0.3rem 0.75rem;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-border);
     background: transparent;
     color: var(--ink-muted);
     cursor: pointer;
@@ -433,8 +464,20 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
 
     .marquee-viewport:hover .marquee-track,
     .marquee-viewport:focus-within .marquee-track,
-    .tools-strip.is-paused .marquee-track {
+    .tools-strip.is-paused .marquee-track,
+    .tools-strip.is-offscreen .marquee-track {
       animation-play-state: paused;
+    }
+
+    .tools-strip.is-offscreen .marquee-track {
+      will-change: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cap-float-preview,
+    .float-media video {
+      transition: none;
     }
   }
 
@@ -527,25 +570,31 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     inline-size: 16.5rem;
     padding: 0.4rem;
     border-radius: var(--radius-sm);
-    background: rgba(14, 14, 13, 0.92);
-    border: 1px solid color-mix(in srgb, var(--reel-glow, #e26d54) 55%, rgba(242, 239, 233, 0.2));
+    background: rgba(10, 9, 8, 0.96);
+    border: 1px solid color-mix(in srgb, var(--reel-glow, var(--accent-dark)) 55%, rgba(234, 231, 226, 0.2));
     box-shadow:
       0 24px 55px rgba(0, 0, 0, 0.45),
-      0 12px 30px -14px color-mix(in srgb, var(--reel-glow, #e26d54) 55%, transparent);
-    backdrop-filter: blur(12px);
+      0 12px 30px -14px color-mix(in srgb, var(--reel-glow, var(--accent-dark)) 55%, transparent);
     pointer-events: none;
     opacity: 0;
+    visibility: hidden;
     scale: 0.88;
     translate: 24px -55%;
     transition:
       opacity 220ms var(--ease-cinema),
-      scale 280ms var(--ease-expo, var(--ease-cinema));
+      scale 280ms var(--ease-expo, var(--ease-cinema)),
+      visibility 0s linear 220ms;
     will-change: transform, opacity;
   }
 
   .cap-float-preview[data-visible='true'] {
     opacity: 1;
+    visibility: visible;
     scale: 1;
+    transition:
+      opacity 220ms var(--ease-cinema),
+      scale 280ms var(--ease-expo, var(--ease-cinema)),
+      visibility 0s;
   }
 
   .float-media {
@@ -557,13 +606,18 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     background-color: #090908;
   }
 
-  .float-media img,
+  .float-poster,
   .float-media video {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  .float-poster {
+    background-position: center;
+    background-size: cover;
   }
 
   .float-media video {
@@ -586,7 +640,7 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
   .float-title {
     font-size: var(--text-xs);
     font-weight: 500;
-    color: #f2efe9;
+    color: var(--ink-dark);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -650,11 +704,14 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
 <script>
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = Boolean(
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+  );
   const listEl = document.querySelector<HTMLElement>('[data-cap-list]');
   const floatEl = document.querySelector<HTMLElement>('[data-cap-float]');
 
-  if (finePointer && !reducedMotion && listEl && floatEl) {
-    const posterImg = floatEl.querySelector<HTMLImageElement>('[data-float-poster]')!;
+  if (finePointer && !saveData && listEl && floatEl) {
+    const posterEl = floatEl.querySelector<HTMLElement>('[data-float-poster]')!;
     const videoEl = floatEl.querySelector<HTMLVideoElement>('[data-float-video]')!;
     const titleEl = floatEl.querySelector<HTMLElement>('[data-float-title]')!;
     const metaEl = floatEl.querySelector<HTMLElement>('[data-float-meta]')!;
@@ -670,31 +727,39 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
 
     const animate = () => {
       const vx = targetX - currentX;
-      currentX += vx * 0.16;
-      currentY += (targetY - currentY) * 0.16;
-      const targetTilt = Math.max(-4.5, Math.min(4.5, vx * 0.18));
-      tilt += (targetTilt - tilt) * 0.15;
+      const smoothing = reducedMotion ? 1 : 0.16;
+      currentX += vx * smoothing;
+      currentY += (targetY - currentY) * smoothing;
+      const targetTilt = reducedMotion ? 0 : Math.max(-4.5, Math.min(4.5, vx * 0.18));
+      tilt += (targetTilt - tilt) * (reducedMotion ? 1 : 0.15);
 
       // Keep floating card safely inside right viewport edge
       const clampedX = Math.min(currentX, window.innerWidth - 300);
       floatEl.style.transform = `translate3d(${clampedX}px, ${currentY}px, 0) rotate(${tilt.toFixed(2)}deg)`;
 
-      if (active || Math.hypot(targetX - currentX, targetY - currentY) > 0.5) {
-        rafId = requestAnimationFrame(animate);
-      } else {
-        rafId = 0;
-      }
+      const settled =
+        Math.abs(targetX - currentX) < 0.15 &&
+        Math.abs(targetY - currentY) < 0.15 &&
+        Math.abs(targetTilt - tilt) < 0.02;
+      rafId = settled ? 0 : requestAnimationFrame(animate);
     };
 
     const stopVideo = () => {
-      if (previewTimer) clearTimeout(previewTimer);
-      floatEl.dataset.playing = 'false';
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = undefined;
+      }
+      if (floatEl.dataset.playing !== 'false') {
+        floatEl.dataset.playing = 'false';
+      }
+      if (!videoEl.hasAttribute('src')) return;
       videoEl.pause();
       videoEl.removeAttribute('src');
       videoEl.load();
     };
 
     const hideFloat = () => {
+      if (!active && floatEl.dataset.visible === 'false') return;
       active = false;
       floatEl.dataset.visible = 'false';
       stopVideo();
@@ -704,9 +769,9 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       row.addEventListener('pointerenter', (e) => {
         const poster = row.dataset.capPoster || '';
         const previewSrc = row.dataset.capPreview || '';
-        const glow = row.dataset.capGlow || '#e26d54';
+        const glow = row.dataset.capGlow || '#c49a6b';
 
-        posterImg.src = poster;
+        posterEl.style.backgroundImage = poster ? `url("${poster}")` : 'none';
         titleEl.textContent = row.dataset.capTitle || '';
         metaEl.textContent = row.dataset.capMeta || '';
         floatEl.style.setProperty('--reel-glow', glow);
@@ -714,6 +779,8 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
         if (!active) {
           targetX = currentX = e.clientX;
           targetY = currentY = e.clientY;
+          const clampedX = Math.min(currentX, window.innerWidth - 300);
+          floatEl.style.transform = `translate3d(${clampedX}px, ${currentY}px, 0) rotate(0deg)`;
         }
         active = true;
         floatEl.dataset.visible = 'true';
@@ -722,6 +789,7 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
         stopVideo();
         if (previewSrc) {
           previewTimer = window.setTimeout(() => {
+            previewTimer = undefined;
             if (!active) return;
             videoEl.src = previewSrc;
             videoEl.addEventListener(
@@ -739,6 +807,7 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
       });
 
       row.addEventListener('pointermove', (e) => {
+        if (!active) return;
         targetX = e.clientX;
         targetY = e.clientY;
         if (!rafId) rafId = requestAnimationFrame(animate);
@@ -748,18 +817,40 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     });
 
     listEl.addEventListener('pointerleave', hideFloat);
-    window.addEventListener('scroll', hideFloat, { passive: true });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (active) hideFloat();
+      },
+      { passive: true },
+    );
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) hideFloat();
+    });
   }
 
   // Accessible Pause/Play control for the Primary Stack marquee (WCAG 2.2.2)
   const stripEl = document.querySelector<HTMLElement>('.tools-strip');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
   const toggleLabel = toggleBtn?.querySelector<HTMLElement>('[data-marquee-label]');
+  const marqueeViewport = document.querySelector<HTMLElement>('[data-marquee-viewport]');
 
   toggleBtn?.addEventListener('click', () => {
     if (!stripEl) return;
     const paused = stripEl.classList.toggle('is-paused');
     if (toggleLabel) toggleLabel.textContent = paused ? 'Play' : 'Pause';
+    toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
     toggleBtn.setAttribute('aria-label', paused ? 'Play scrolling tools' : 'Pause scrolling tools');
   });
+
+  // Pause the infinite marquee while it is offscreen so it does not compete with scrolling
+  if (stripEl && marqueeViewport) {
+    const marqueeObserver = new IntersectionObserver(
+      ([entry]) => {
+        stripEl.classList.toggle('is-offscreen', !entry?.isIntersecting);
+      },
+      { rootMargin: '120px 0px' },
+    );
+    marqueeObserver.observe(marqueeViewport);
+  }
 </script>
