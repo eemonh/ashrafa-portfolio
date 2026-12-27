@@ -18,6 +18,8 @@ export interface ProjectItem {
   brief: string;
   videoFile: string;
   posterFile: string;
+  /** Sampled dominant color from poster frame for ambient cinema glow */
+  accentColor: string;
   /** CSS grid span hints for featured editorial bento layout (desktop) */
   spanCols?: 'wide' | 'medium' | 'tall' | 'square';
 }
@@ -29,7 +31,7 @@ export function getVideoUrl(videoFile: string): string {
 }
 
 export function formatDuration(seconds: number): string {
-  const s = Math.round(seconds);
+  const s = Math.max(0, Math.floor(seconds));
   const mins = Math.floor(s / 60);
   const rem = s % 60;
   return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
@@ -72,6 +74,7 @@ export const projects: ProjectItem[] = [
       'Long-form aerial and waterside montage paced around natural rhythm, clean transitions, and balanced dusk exposure to capture river life in motion.',
     videoFile: 'editing-02.mp4',
     posterFile: '/posters/editing-02.jpg',
+    accentColor: '#2d5169',
   },
   {
     id: 'commercial-01',
@@ -93,6 +96,7 @@ export const projects: ProjectItem[] = [
       'High-energy 1:1 festive retail promo highlighting product bundles with vivid campaign framing, crisp typography, and immediate scroll-stopping contrast.',
     videoFile: 'commercial-01.mp4',
     posterFile: '/posters/commercial-01.jpg',
+    accentColor: '#e80051',
   },
   {
     id: 'commercial-05',
@@ -114,6 +118,7 @@ export const projects: ProjectItem[] = [
       'Punchy nine-second food commercial pairing warm amber texture shots with kinetic brand lockups engineered for quick-retention social feeds.',
     videoFile: 'commercial-05.mp4',
     posterFile: '/posters/commercial-05.jpg',
+    accentColor: '#a46c29',
   },
   {
     id: 'motion-01',
@@ -134,6 +139,7 @@ export const projects: ProjectItem[] = [
       'Editorial true-crime/explainer bumper animating tactile paper clips, polaroids, redactions, and ink stamps in a crisp documentary style.',
     videoFile: 'motion-01.mp4',
     posterFile: '/posters/motion-01.jpg',
+    accentColor: '#bbb4a2',
   },
   {
     id: 'editing-03',
@@ -154,6 +160,7 @@ export const projects: ProjectItem[] = [
       'Retention-focused 9:16 editorial reel with synchronized animated captions, framed b-roll inserts, and crisp audio pacing for mobile feeds.',
     videoFile: 'editing-03.mp4',
     posterFile: '/posters/editing-03.jpg',
+    accentColor: '#c7804a',
   },
   {
     id: 'motion-02',
@@ -174,6 +181,7 @@ export const projects: ProjectItem[] = [
       'Custom map path animation tracing travel between British Columbia and Washington with dashed route reveals, pin drops, and illustrated vehicle motion.',
     videoFile: 'motion-02.mp4',
     posterFile: '/posters/motion-02.jpg',
+    accentColor: '#c0806c',
   },
   {
     id: 'motion-07',
@@ -194,6 +202,7 @@ export const projects: ProjectItem[] = [
       'Stylized short loop combining volumetric water shafts, organic swaying flora, and layered character swimming motion.',
     videoFile: 'motion-07.mp4',
     posterFile: '/posters/motion-07.jpg',
+    accentColor: '#cac17a',
   },
   {
     id: 'motion-10',
@@ -214,6 +223,7 @@ export const projects: ProjectItem[] = [
       'Dramatic illustrated motion vignette built with atmospheric lighting shifts, character expression timing, and layered depth parallax.',
     videoFile: 'motion-10.mp4',
     posterFile: '/posters/motion-10.jpg',
+    accentColor: '#815a4f',
   },
   {
     id: 'motion-09',
@@ -234,6 +244,7 @@ export const projects: ProjectItem[] = [
       'Sepia cityscape composition using cutout depth layers and minimalist iconography to turn an abstract financial concept into a clear visual metaphor.',
     videoFile: 'motion-09.mp4',
     posterFile: '/posters/motion-09.jpg',
+    accentColor: '#e5d3c3',
   },
   {
     id: 'editing-01',
@@ -254,6 +265,7 @@ export const projects: ProjectItem[] = [
       'Architectural showcase pairing clean tilt-up facade shots with bold geometric title badges for NEX Real Estate.',
     videoFile: 'editing-01.mp4',
     posterFile: '/posters/editing-01.jpg',
+    accentColor: '#d6b60c',
   },
 
   // ── ARCHIVE & STUDIES REEL (9 additional real clips from Canva) ──
@@ -274,6 +286,7 @@ export const projects: ProjectItem[] = [
     brief: 'Clean vertical product demonstration emphasizing cream texture, natural skin tone, and smooth cut rhythm.',
     videoFile: 'commercial-03.mp4',
     posterFile: '/posters/commercial-03.jpg',
+    accentColor: '#c1503f',
   },
   {
     id: 'motion-06',
@@ -292,6 +305,7 @@ export const projects: ProjectItem[] = [
     brief: 'Clean technical grid opener with kinetic typography built for short-form educational video series.',
     videoFile: 'motion-06.mp4',
     posterFile: '/posters/motion-06.jpg',
+    accentColor: '#12628d',
   },
   {
     id: 'motion-05',
@@ -310,6 +324,7 @@ export const projects: ProjectItem[] = [
     brief: 'Three-minute black-and-white visual storytelling piece blending atmospheric skyline frames with paced graphic overlays.',
     videoFile: 'motion-05.mp4',
     posterFile: '/posters/motion-05.jpg',
+    accentColor: '#af9996',
   },
   {
     id: 'motion-04',
@@ -328,6 +343,7 @@ export const projects: ProjectItem[] = [
     brief: 'Tongue-in-cheek Renaissance cutout animation combining classical portraiture with bold editorial props.',
     videoFile: 'motion-04.mp4',
     posterFile: '/posters/motion-04.jpg',
+    accentColor: '#da985e',
   },
   {
     id: 'commercial-06',
@@ -346,6 +362,7 @@ export const projects: ProjectItem[] = [
     brief: 'Moody atmospheric motorcycle teaser emphasizing headlight flare, smoke silhouettes, and rhythmic reveals.',
     videoFile: 'commercial-06.mp4',
     posterFile: '/posters/commercial-06.jpg',
+    accentColor: '#91b2c8',
   },
   {
     id: 'motion-08',
@@ -364,6 +381,7 @@ export const projects: ProjectItem[] = [
     brief: 'Playful vintage photo-cutout sequence pairing monochrome character framing with warm textured backdrops.',
     videoFile: 'motion-08.mp4',
     posterFile: '/posters/motion-08.jpg',
+    accentColor: '#b99581',
   },
   {
     id: 'commercial-02',
@@ -382,6 +400,7 @@ export const projects: ProjectItem[] = [
     brief: 'Minimal pastel square product spot built around clean silhouette motion for beauty social channels.',
     videoFile: 'commercial-02.mp4',
     posterFile: '/posters/commercial-02.jpg',
+    accentColor: '#b28ce0',
   },
   {
     id: 'motion-03',
@@ -400,6 +419,7 @@ export const projects: ProjectItem[] = [
     brief: 'High-energy paper-cut band showcase driven by punchy monochrome performers over a vivid vermilion backdrop.',
     videoFile: 'motion-03.mp4',
     posterFile: '/posters/motion-03.jpg',
+    accentColor: '#dd511f',
   },
   {
     id: 'commercial-04',
@@ -418,5 +438,6 @@ export const projects: ProjectItem[] = [
     brief: 'Quick-cut vertical cosmetics spot focusing on shade reveal and product detail framing.',
     videoFile: 'commercial-04.mp4',
     posterFile: '/posters/commercial-04.jpg',
+    accentColor: '#d4515d',
   },
 ];

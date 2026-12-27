@@ -13,10 +13,11 @@ const modalPayload = projects.map((p, idx) => ({
   width: p.width,
   height: p.height,
   aspectLabel: formatAspectLabel(p.width, p.height),
+  durationSec: p.durationSec,
   durationLabel: formatDuration(p.durationSec),
   videoUrl: getVideoUrl(p.videoFile),
   posterUrl: p.posterFile,
-  isLowRes: Math.max(p.width, p.height) < 360,
+  accentColor: p.accentColor,
 }));
 ---
 
@@ -34,26 +35,88 @@ const modalPayload = projects.map((p, idx) => ({
         <span class="meta-label" id="cinema-cat">Commercial</span>
       </div>
 
-      <form method="dialog" class="close-form">
-        <button type="submit" class="modal-close-btn" aria-label="Close screening room" autofocus>
-          <span aria-hidden="true">×</span>
-        </button>
-      </form>
+      <button type="button" class="modal-close-btn" id="cinema-close" aria-label="Close screening room" autofocus>
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
 
     <div class="cinema-body">
-      <div class="cinema-stage">
-        <video
-          id="cinema-video"
-          controls
-          playsinline
-          preload="none"
-          width="960"
-          height="540"
-        ></video>
+      <div class="cinema-stage" id="cinema-stage">
+        <div class="ambient-glow" aria-hidden="true"></div>
+
+        <div class="player-frame" id="player-frame">
+          <video
+            id="cinema-video"
+            playsinline
+            preload="none"
+            width="960"
+            height="540"
+          ></video>
+
+          <!-- Up Next teaser pill (appears in final 4s of playback) -->
+          <button type="button" class="up-next-pill" id="up-next-pill" hidden>
+            <img id="up-next-img" src="" alt="" width="72" height="44" />
+            <span class="up-next-copy">
+              <span class="up-next-kicker">Up Next</span>
+              <span id="up-next-title" class="up-next-title">Next Reel</span>
+            </span>
+            <span aria-hidden="true" class="up-next-arrow">→</span>
+          </button>
+
+          <!-- Bespoke Cinema HUD -->
+          <div class="cinema-hud" id="cinema-hud">
+            <div class="scrubber-wrap">
+              <label for="cinema-scrubber" class="sr-only">Seek video timeline</label>
+              <input
+                id="cinema-scrubber"
+                class="cinema-scrubber"
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                aria-valuetext="00:00"
+              />
+            </div>
+
+            <div class="hud-row">
+              <div class="hud-left">
+                <button type="button" class="hud-btn" id="hud-play" aria-label="Play or pause (Space)">
+                  <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                  </svg>
+                  <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M4 2.5h3v11H4zm5 0h3v11H9z" />
+                  </svg>
+                </button>
+
+                <button type="button" class="hud-btn" id="hud-mute" aria-label="Mute or unmute (M)">
+                  <svg class="icon-vol" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                  </svg>
+                  <svg class="icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                    <path d="m22 9-6 6m0-6 6 6" />
+                  </svg>
+                </button>
+
+                <span class="hud-time" id="hud-time">00:00 / 00:00</span>
+              </div>
+
+              <div class="hud-right">
+                <button type="button" class="hud-btn" id="hud-fs" aria-label="Toggle fullscreen (F)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <aside class="cinema-details">
+      <aside class="cinema-details" id="cinema-details">
         <h1 id="cinema-title" class="display-serif cinema-heading">Project Title</h1>
         <p id="cinema-subtitle" class="cinema-subtitle"></p>
 
@@ -73,10 +136,6 @@ const modalPayload = projects.map((p, idx) => ({
         </dl>
 
         <p id="cinema-brief" class="cinema-brief"></p>
-
-        <p id="cinema-res-note" class="res-note" hidden>
-          Web preview exported from Canva. Higher-resolution master available on request.
-        </p>
 
         <ul id="cinema-tools" class="tools-pills" aria-label="Tools used"></ul>
 
@@ -102,8 +161,9 @@ const modalPayload = projects.map((p, idx) => ({
 </dialog>
 
 <style>
-  /* Component-specific dark-room override per Modern Web Guidance */
+  /* Component-specific dark-room override + top-layer entry/exit per Modern Web Guidance */
   .cinema-dialog {
+    --reel-glow: #e26d54;
     color-scheme: only dark;
     background-color: #0c0c0b;
     color: #f2efe9;
@@ -112,10 +172,37 @@ const modalPayload = projects.map((p, idx) => ({
     border-radius: var(--radius-md);
     padding: 0;
     margin: auto;
-    inline-size: min(94vw, 78rem);
+    inline-size: min(94vw, 80rem);
     max-block-size: 92svh;
     overflow: auto;
-    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+    box-shadow: 0 32px 96px rgba(0, 0, 0, 0.78);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.28s;
+    transition-timing-function: var(--ease-cinema);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cinema-dialog {
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+
+  .cinema-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0) scale(1);
+
+      @starting-style {
+        transform: translateY(10px) scale(0.97);
+      }
+    }
   }
 
   .cinema-dialog:modal {
@@ -123,11 +210,34 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .cinema-dialog::backdrop {
-    background-color: rgba(6, 6, 5, 0.86);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background-color: rgba(6, 6, 5, 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
     overflow: hidden;
     overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.28s;
+    transition-timing-function: var(--ease-cinema);
+    transition-behavior: allow-discrete;
+  }
+
+  .cinema-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(6, 6, 5, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    @starting-style {
+      background-color: rgba(6, 6, 5, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-dialog,
+    .cinema-dialog::backdrop {
+      transition-duration: 0.1s;
+    }
   }
 
   .cinema-shell {
@@ -141,12 +251,12 @@ const modalPayload = projects.map((p, idx) => ({
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.9rem 1.25rem;
+    padding: 0.85rem 1.25rem;
     border-block-end: 1px solid rgba(242, 239, 233, 0.12);
     background-color: #0c0c0b;
     position: sticky;
     inset-block-start: 0;
-    z-index: 2;
+    z-index: 4;
   }
 
   .cinema-counter-group {
@@ -163,11 +273,8 @@ const modalPayload = projects.map((p, idx) => ({
     inline-size: 0.45rem;
     block-size: 0.45rem;
     border-radius: 50%;
-    background-color: #e26d54;
-  }
-
-  .close-form {
-    margin: 0;
+    background-color: var(--reel-glow);
+    transition: background-color 0.35s var(--ease-cinema);
   }
 
   .modal-close-btn {
@@ -194,27 +301,317 @@ const modalPayload = projects.map((p, idx) => ({
 
   .cinema-body {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 0.95fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(17.5rem, 0.92fr);
     gap: 0;
     min-inline-size: 0;
   }
 
   .cinema-stage {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(0.9rem, 2.2vw, 1.75rem);
+    padding: clamp(0.85rem, 2vw, 1.6rem);
     background-color: #050504;
-    min-block-size: min(46vh, 30rem);
+    min-block-size: min(50vh, 32rem);
+    overflow: hidden;
+    transition: opacity 200ms var(--ease-cinema), transform 220ms var(--ease-cinema);
   }
 
-  .cinema-stage video {
+  .ambient-glow {
+    position: absolute;
+    inset: -15%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--reel-glow) 26%, transparent),
+      transparent 62%
+    );
+    filter: blur(28px);
+    opacity: 0.9;
+    transition: background 420ms var(--ease-cinema);
+  }
+
+  .player-frame {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     max-inline-size: 100%;
-    max-block-size: 72svh;
+    max-block-size: 74svh;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: #050504;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .player-frame:fullscreen {
+    max-block-size: 100vh;
+    inline-size: 100vw;
+    border-radius: 0;
+  }
+
+  .player-frame video {
+    max-inline-size: 100%;
+    max-block-size: 74svh;
     inline-size: auto;
     block-size: auto;
-    border-radius: var(--radius-sm);
+    display: block;
+    cursor: pointer;
     background-color: #050504;
+  }
+
+  .player-frame:fullscreen video {
+    max-block-size: 100vh;
+    max-inline-size: 100vw;
+  }
+
+  /* Directional reel switch states */
+  .is-switching-next {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  .is-switching-prev {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+
+  /* Bespoke auto-hiding Cinema HUD */
+  .cinema-hud {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 3;
+    padding: 1.75rem 0.95rem 0.7rem;
+    background: linear-gradient(to top, rgba(6, 6, 5, 0.88) 0%, rgba(6, 6, 5, 0.42) 55%, transparent 100%);
+    opacity: 1;
+    transition: opacity 260ms var(--ease-cinema);
+  }
+
+  .player-frame.hud-hidden .cinema-hud {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cinema-hud:focus-within {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .scrubber-wrap {
+    margin-block-end: 0.25rem;
+  }
+
+  /* Native accessible range slider styled per Modern Web Guidance */
+  .cinema-scrubber {
+    --slider-track-size: 2px;
+    --slider-thumb-size: 11px;
+    --slider-fill-color: #e26d54;
+    --slider-track-color: rgba(242, 239, 233, 0.28);
+    --attr-min: 0;
+    --attr-max: 1000;
+    --control-value: 0;
+    --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+
+    appearance: none;
+    inline-size: 100%;
+    block-size: 1.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: block;
+  }
+
+  .cinema-scrubber:hover,
+  .cinema-scrubber:focus-visible {
+    --slider-track-size: 5px;
+  }
+
+  .cinema-scrubber:focus-visible {
+    outline: 2px solid #e26d54;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  .cinema-scrubber::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+    transition: block-size 140ms var(--ease-cinema);
+  }
+
+  .cinema-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: #f2efe9;
+    box-shadow: 0 0 0 2px #e26d54;
+    opacity: 0;
+    transition: opacity 140ms var(--ease-cinema), transform 140ms var(--ease-cinema);
+  }
+
+  .cinema-scrubber:hover::-webkit-slider-thumb,
+  .cinema-scrubber:focus-visible::-webkit-slider-thumb {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .cinema-scrubber::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: 999px;
+    background: var(--slider-track-color);
+  }
+
+  .cinema-scrubber::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: 999px;
+    background: var(--slider-fill-color);
+  }
+
+  .cinema-scrubber::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 0;
+    border-radius: 50%;
+    background: #f2efe9;
+    box-shadow: 0 0 0 2px #e26d54;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .hud-left,
+  .hud-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: #f2efe9;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(242, 239, 233, 0.16);
+    color: #fff;
+  }
+
+  /* Toggle icons purely via state classes */
+  .player-frame .icon-pause,
+  .player-frame .icon-muted {
+    display: none;
+  }
+  .player-frame.is-playing .icon-play {
+    display: none;
+  }
+  .player-frame.is-playing .icon-pause {
+    display: block;
+  }
+  .player-frame.is-muted .icon-vol {
+    display: none;
+  }
+  .player-frame.is-muted .icon-muted {
+    display: block;
+  }
+
+  .hud-time {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: #e6e1d7;
+    padding-inline-start: 0.2rem;
+  }
+
+  /* Up Next teaser pill */
+  .up-next-pill {
+    position: absolute;
+    inset-inline-end: 0.85rem;
+    inset-block-end: 4.1rem;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.42rem 0.75rem 0.42rem 0.42rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(242, 239, 233, 0.24);
+    background: rgba(14, 14, 13, 0.9);
+    color: #f2efe9;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    text-align: start;
+    transition: transform 180ms var(--ease-cinema), border-color 180ms ease;
+  }
+
+  .up-next-pill[hidden] {
+    display: none;
+  }
+
+  .up-next-pill:hover {
+    border-color: #e26d54;
+    transform: translateY(-2px);
+  }
+
+  .up-next-pill img {
+    inline-size: 3.75rem;
+    block-size: 2.3rem;
+    object-fit: cover;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .up-next-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-inline-size: 10rem;
+  }
+
+  .up-next-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e26d54;
+  }
+
+  .up-next-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .up-next-arrow {
+    font-size: 0.95rem;
+    color: #e26d54;
   }
 
   .cinema-details {
@@ -225,6 +622,7 @@ const modalPayload = projects.map((p, idx) => ({
     border-inline-start: 1px solid rgba(242, 239, 233, 0.12);
     background-color: #121210;
     color: #f2efe9;
+    transition: opacity 200ms var(--ease-cinema), transform 220ms var(--ease-cinema);
   }
 
   .cinema-heading {
@@ -262,6 +660,7 @@ const modalPayload = projects.map((p, idx) => ({
     margin: 0;
     font-size: var(--text-sm);
     color: #f2efe9;
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
@@ -271,19 +670,6 @@ const modalPayload = projects.map((p, idx) => ({
     line-height: 1.62;
     color: #d6d1c8;
     text-wrap: pretty;
-  }
-
-  .res-note {
-    margin: 0;
-    padding: 0.55rem 0.75rem;
-    border-inline-start: 2px solid #e26d54;
-    background: rgba(226, 109, 84, 0.1);
-    font-size: var(--text-xs);
-    color: #e6dfd4;
-  }
-
-  .res-note[hidden] {
-    display: none;
   }
 
   .tools-pills {
@@ -296,8 +682,9 @@ const modalPayload = projects.map((p, idx) => ({
   }
 
   .tools-pills :global(li) {
-    font-size: var(--text-xs);
-    padding: 0.28rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    padding: 0.28rem 0.68rem;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(242, 239, 233, 0.18);
     color: #ddd8cf;
@@ -333,30 +720,18 @@ const modalPayload = projects.map((p, idx) => ({
     color: #120e0d;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .cinema-dialog[open] {
-      animation: modal-fade-in 0.24s var(--ease-cinema);
-    }
-  }
-
-  @keyframes modal-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
-  }
-
   @media (max-width: 860px) {
     .cinema-body {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .cinema-stage {
       min-block-size: 14rem;
     }
 
-    .cinema-stage video {
-      max-block-size: 52svh;
+    .player-frame,
+    .player-frame video {
+      max-block-size: 54svh;
     }
 
     .cinema-details {
@@ -379,19 +754,60 @@ const modalPayload = projects.map((p, idx) => ({
     width: number;
     height: number;
     aspectLabel: string;
+    durationSec: number;
     durationLabel: string;
     videoUrl: string;
     posterUrl: string;
-    isLowRes: boolean;
+    accentColor: string;
   }
 
   const dialog = document.getElementById('cinema-modal') as HTMLDialogElement | null;
   const dataEl = document.getElementById('cinema-data');
   const videoEl = document.getElementById('cinema-video') as HTMLVideoElement | null;
+  const stageEl = document.getElementById('cinema-stage') as HTMLElement | null;
+  const detailsEl = document.getElementById('cinema-details') as HTMLElement | null;
+  const frameEl = document.getElementById('player-frame') as HTMLElement | null;
+  const scrubber = document.getElementById('cinema-scrubber') as HTMLInputElement | null;
+  const hudTime = document.getElementById('hud-time');
+  const upNextPill = document.getElementById('up-next-pill') as HTMLButtonElement | null;
+  const upNextImg = document.getElementById('up-next-img') as HTMLImageElement | null;
+  const upNextTitle = document.getElementById('up-next-title');
 
-  if (dialog && dataEl && videoEl) {
+  // Probe discrete display transition support accurately (per Modern Web Guidance)
+  let supportsDisplayTransition: boolean | undefined;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  }
+
+  function fmtTime(sec: number) {
+    const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  if (dialog && dataEl && videoEl && stageEl && detailsEl && frameEl && scrubber && hudTime) {
     const items: ModalProject[] = JSON.parse(dataEl.textContent || '[]');
     let currentIndex = 0;
+    let sourceMediaEl: HTMLElement | null = null;
+    let hudTimer: number | undefined;
+    let audioFadeRaf = 0;
+    let isSwitching = false;
 
     const elIndex = document.getElementById('cinema-index')!;
     const elCat = document.getElementById('cinema-cat')!;
@@ -401,12 +817,66 @@ const modalPayload = projects.map((p, idx) => ({
     const elFormat = document.getElementById('cinema-format')!;
     const elDur = document.getElementById('cinema-duration')!;
     const elBrief = document.getElementById('cinema-brief')!;
-    const elResNote = document.getElementById('cinema-res-note')!;
     const elTools = document.getElementById('cinema-tools')!;
 
-    function loadProject(idx: number, autoplay = true) {
+    function fadeVolumeIn() {
+      cancelAnimationFrame(audioFadeRaf);
+      if (videoEl!.muted) return;
+      videoEl!.volume = 0;
+      const start = performance.now();
+      const step = (now: number) => {
+        if (videoEl!.muted) return;
+        const t = Math.min((now - start) / 250, 1);
+        videoEl!.volume = t;
+        if (t < 1) audioFadeRaf = requestAnimationFrame(step);
+      };
+      audioFadeRaf = requestAnimationFrame(step);
+    }
+
+    function syncHudState() {
+      frameEl!.classList.toggle('is-playing', !videoEl!.paused);
+      frameEl!.classList.toggle('is-muted', videoEl!.muted || videoEl!.volume === 0);
+    }
+
+    function showHudTemporarily() {
+      frameEl!.classList.remove('hud-hidden');
+      if (hudTimer) clearTimeout(hudTimer);
+      if (!videoEl!.paused) {
+        hudTimer = window.setTimeout(() => {
+          if (!videoEl!.paused) frameEl!.classList.add('hud-hidden');
+        }, 2200);
+      }
+    }
+
+    function syncTime() {
+      const dur = Number.isFinite(videoEl!.duration) && videoEl!.duration > 0
+        ? videoEl!.duration
+        : items[currentIndex]?.durationSec || 0;
+      const cur = videoEl!.currentTime || 0;
+      hudTime!.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+      if (dur > 0) {
+        const val = Math.round((cur / dur) * 1000);
+        scrubber!.value = String(val);
+        scrubber!.style.setProperty('--control-value', String(val));
+        scrubber!.setAttribute('aria-valuetext', `${fmtTime(cur)} of ${fmtTime(dur)}`);
+      }
+      if (upNextPill && dur > 6 && dur - cur <= 4 && cur > 1) {
+        const next = items[(currentIndex + 1) % items.length];
+        if (upNextImg) {
+          upNextImg.src = next.posterUrl;
+          upNextImg.alt = next.title;
+        }
+        if (upNextTitle) upNextTitle.textContent = next.title;
+        upNextPill.hidden = false;
+      } else if (upNextPill) {
+        upNextPill.hidden = true;
+      }
+    }
+
+    function loadProject(idx: number, autoplay = true, startTime = 0) {
       currentIndex = (idx + items.length) % items.length;
       const p = items[currentIndex];
+      dialog!.style.setProperty('--reel-glow', p.accentColor);
       elIndex.textContent = p.indexLabel;
       elCat.textContent = p.categoryLabel;
       elTitle.textContent = p.title;
@@ -415,7 +885,6 @@ const modalPayload = projects.map((p, idx) => ({
       elFormat.textContent = `${p.aspectLabel} · ${p.width}×${p.height}`;
       elDur.textContent = p.durationLabel;
       elBrief.textContent = p.brief;
-      elResNote.hidden = !p.isLowRes;
 
       elTools.replaceChildren(
         ...p.tools.map((t) => {
@@ -425,57 +894,210 @@ const modalPayload = projects.map((p, idx) => ({
         }),
       );
 
+      if (upNextPill) upNextPill.hidden = true;
+      scrubber!.value = '0';
+      scrubber!.style.setProperty('--control-value', '0');
+      hudTime!.textContent = `00:00 / ${p.durationLabel}`;
+
       videoEl!.pause();
       videoEl!.width = p.width;
       videoEl!.height = p.height;
       videoEl!.poster = p.posterUrl;
       videoEl!.src = p.videoUrl;
       videoEl!.load();
+
+      if (startTime > 0.25) {
+        videoEl!.addEventListener(
+          'loadedmetadata',
+          () => {
+            if (startTime < (videoEl!.duration || Infinity) - 0.5) {
+              videoEl!.currentTime = startTime;
+            }
+          },
+          { once: true },
+        );
+      }
+
       if (autoplay && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-        videoEl!.play().catch(() => {});
+        videoEl!.muted = false;
+        videoEl!.play().then(() => {
+          fadeVolumeIn();
+          syncHudState();
+          showHudTemporarily();
+        }).catch(() => {
+          // Graceful fallback if browser blocks unmuted autoplay
+          videoEl!.muted = true;
+          videoEl!.play().catch(() => {});
+          syncHudState();
+          showHudTemporarily();
+        });
+      } else {
+        syncHudState();
+        frameEl!.classList.remove('hud-hidden');
       }
     }
 
-    function openById(id: string) {
+    function switchProject(delta: number) {
+      if (isSwitching) return;
+      const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      if (!allowMotion) {
+        loadProject(currentIndex + delta, true);
+        return;
+      }
+      isSwitching = true;
+      const cls = delta > 0 ? 'is-switching-next' : 'is-switching-prev';
+      stageEl!.classList.add(cls);
+      detailsEl!.classList.add(cls);
+      window.setTimeout(() => {
+        loadProject(currentIndex + delta, true);
+        stageEl!.classList.remove(cls);
+        detailsEl!.classList.remove(cls);
+        isSwitching = false;
+      }, 190);
+    }
+
+    function openById(id: string, triggerEl: HTMLElement | null) {
       const idx = items.findIndex((x) => x.id === id);
       if (idx === -1) return;
-      loadProject(idx, true);
-      if (!dialog!.open) dialog!.showModal();
+
+      // Carry over live hover preview currentTime if active
+      const hoverVid = triggerEl?.querySelector<HTMLVideoElement>('.hover-video-slot video');
+      const startTime = hoverVid && !Number.isNaN(hoverVid.currentTime) ? hoverVid.currentTime : 0;
+
+      // Assign shared-element view transition name from clicked thumbnail -> screening stage
+      sourceMediaEl = triggerEl?.querySelector<HTMLElement>('.card-media, .peek-media, .archive-media') || null;
+      const canMorph =
+        Boolean(sourceMediaEl) &&
+        Boolean(document.startViewTransition) &&
+        matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+      if (canMorph && sourceMediaEl) {
+        sourceMediaEl.style.viewTransitionName = 'active-reel';
+        const vt = document.startViewTransition(() => {
+          sourceMediaEl!.style.viewTransitionName = '';
+          stageEl!.style.viewTransitionName = 'active-reel';
+          loadProject(idx, true, startTime);
+          if (!dialog!.open) dialog!.showModal();
+        });
+        vt.finished.finally(() => {
+          stageEl!.style.viewTransitionName = '';
+        });
+      } else {
+        loadProject(idx, true, startTime);
+        if (!dialog!.open) dialog!.showModal();
+      }
+    }
+
+    async function closeCinema() {
+      if (!dialog!.open) return;
+      videoEl!.pause();
+      if (hudTimer) clearTimeout(hudTimer);
+
+      if (!supportsTopLayerExit()) {
+        dialog!.setAttribute('data-closing', '');
+        const anims = dialog!.getAnimations({ subtree: true });
+        if (anims.length > 0) {
+          await Promise.race([
+            Promise.allSettled(anims.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 400)),
+          ]);
+        }
+        if (!dialog!.hasAttribute('data-closing')) return;
+        dialog!.removeAttribute('data-closing');
+      }
+      dialog!.close();
     }
 
     document.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-open-project]');
       if (!target) return;
       const id = target.dataset.openProject;
-      if (id) openById(id);
+      if (id) openById(id, target);
     });
 
-    document.getElementById('cinema-prev')?.addEventListener('click', () => {
-      loadProject(currentIndex - 1, true);
+    document.getElementById('cinema-close')?.addEventListener('click', () => closeCinema());
+    document.getElementById('cinema-prev')?.addEventListener('click', () => switchProject(-1));
+    document.getElementById('cinema-next')?.addEventListener('click', () => switchProject(1));
+    upNextPill?.addEventListener('click', () => switchProject(1));
+    document.getElementById('cinema-inquire')?.addEventListener('click', () => closeCinema());
+
+    function togglePlay() {
+      if (videoEl!.paused) {
+        videoEl!.play().then(() => {
+          if (!videoEl!.muted && videoEl!.volume < 0.99) fadeVolumeIn();
+        }).catch(() => {});
+      } else {
+        videoEl!.pause();
+      }
+      syncHudState();
+      showHudTemporarily();
+    }
+
+    function toggleMute() {
+      videoEl!.muted = !videoEl!.muted;
+      if (!videoEl!.muted) fadeVolumeIn();
+      syncHudState();
+      showHudTemporarily();
+    }
+
+    function toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else frameEl!.requestFullscreen?.().catch(() => {});
+    }
+
+    videoEl.addEventListener('click', togglePlay);
+    document.getElementById('hud-play')?.addEventListener('click', togglePlay);
+    document.getElementById('hud-mute')?.addEventListener('click', toggleMute);
+    document.getElementById('hud-fs')?.addEventListener('click', toggleFullscreen);
+
+    scrubber.addEventListener('input', () => {
+      const dur = Number.isFinite(videoEl.duration) ? videoEl.duration : 0;
+      const val = Number(scrubber.value);
+      scrubber.style.setProperty('--control-value', String(val));
+      if (dur > 0) videoEl.currentTime = (val / 1000) * dur;
+      showHudTemporarily();
     });
 
-    document.getElementById('cinema-next')?.addEventListener('click', () => {
-      loadProject(currentIndex + 1, true);
-    });
+    videoEl.addEventListener('timeupdate', syncTime);
+    videoEl.addEventListener('loadedmetadata', syncTime);
+    videoEl.addEventListener('play', () => { syncHudState(); showHudTemporarily(); });
+    videoEl.addEventListener('pause', () => { syncHudState(); frameEl.classList.remove('hud-hidden'); });
+    videoEl.addEventListener('volumechange', syncHudState);
+    frameEl.addEventListener('pointermove', showHudTemporarily);
 
-    document.getElementById('cinema-inquire')?.addEventListener('click', () => {
-      dialog.close();
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeCinema();
     });
 
     dialog.addEventListener('close', () => {
+      cancelAnimationFrame(audioFadeRaf);
       videoEl.pause();
       videoEl.removeAttribute('src');
       videoEl.load();
+      if (upNextPill) upNextPill.hidden = true;
+      stageEl.style.viewTransitionName = '';
+      if (sourceMediaEl) sourceMediaEl.style.viewTransitionName = '';
       dialog.returnValue = '';
     });
 
     dialog.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        return;
+      }
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        loadProject(currentIndex + 1, true);
+        switchProject(1);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        loadProject(currentIndex - 1, true);
+        switchProject(-1);
+      } else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLAnchorElement)) {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key.toLowerCase() === 'm') {
+        toggleMute();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
       }
     });
 
@@ -490,7 +1112,7 @@ const modalPayload = projects.map((p, idx) => ({
         pressedOutside = outside(e);
       });
       dialog.addEventListener('pointerup', (e) => {
-        if (pressedOutside && outside(e)) dialog.close();
+        if (pressedOutside && outside(e)) closeCinema();
       });
     }
   }

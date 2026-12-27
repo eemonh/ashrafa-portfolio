@@ -18,6 +18,9 @@ const counts: Record<string, number> = {
   graphic: projects.filter((p) => p.category === 'graphic').length,
 };
 
+// Auto-hide empty categories so clients never see internal developer messages
+const visibleTabs = categoryTabs.filter((tab) => tab.id === 'all' || counts[tab.id] > 0);
+
 // Map featured items into balanced cinema rows on desktop (zero aspect cropping)
 const row1 = ['editing-02', 'commercial-01'].map((id) => featured.find((p) => p.id === id)!);
 const row2 = ['commercial-05', 'motion-01'].map((id) => featured.find((p) => p.id === id)!);
@@ -41,7 +44,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     </div>
 
     <div class="filter-bar" role="tablist" aria-label="Filter projects by discipline">
-      {categoryTabs.map((tab, idx) => (
+      {visibleTabs.map((tab, idx) => (
         <button
           type="button"
           role="tab"
@@ -61,14 +64,16 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         {row1.map((item) => (
           <article
             class="work-card reveal-on-scroll"
-            style={`view-transition-name: vt-${item.id}`}
+            data-project-id={item.id}
             data-category={item.category}
+            style={`--card-glow: ${item.accentColor}`}
           >
             <button
               type="button"
               class="card-trigger"
               data-open-project={item.id}
               data-preview-src={getVideoUrl(item.videoFile)}
+              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
               <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
@@ -79,6 +84,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                   height={item.height}
                   loading="lazy"
                   decoding="async"
+                  class="parallax-img"
                 />
                 <div class="hover-video-slot" aria-hidden="true"></div>
                 <div class="card-hud" aria-hidden="true">
@@ -109,14 +115,16 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         {row2.map((item) => (
           <article
             class="work-card reveal-on-scroll"
-            style={`view-transition-name: vt-${item.id}`}
+            data-project-id={item.id}
             data-category={item.category}
+            style={`--card-glow: ${item.accentColor}`}
           >
             <button
               type="button"
               class="card-trigger"
               data-open-project={item.id}
               data-preview-src={getVideoUrl(item.videoFile)}
+              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
               <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
@@ -127,6 +135,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                   height={item.height}
                   loading="lazy"
                   decoding="async"
+                  class="parallax-img"
                 />
                 <div class="hover-video-slot" aria-hidden="true"></div>
                 <div class="card-hud" aria-hidden="true">
@@ -157,14 +166,16 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         {row3.map((item) => (
           <article
             class="work-card reveal-on-scroll"
-            style={`view-transition-name: vt-${item.id}`}
+            data-project-id={item.id}
             data-category={item.category}
+            style={`--card-glow: ${item.accentColor}`}
           >
             <button
               type="button"
               class="card-trigger"
               data-open-project={item.id}
               data-preview-src={getVideoUrl(item.videoFile)}
+              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
               <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
@@ -175,6 +186,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                   height={item.height}
                   loading="lazy"
                   decoding="async"
+                  class="parallax-img"
                 />
                 <div class="hover-video-slot" aria-hidden="true"></div>
                 <div class="card-hud" aria-hidden="true">
@@ -203,14 +215,16 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       <div class="bento-row bento-row-editorial">
         <article
           class="work-card reveal-on-scroll"
-          style={`view-transition-name: vt-${row4Tall.id}`}
+          data-project-id={row4Tall.id}
           data-category={row4Tall.category}
+          style={`--card-glow: ${row4Tall.accentColor}`}
         >
           <button
             type="button"
             class="card-trigger"
             data-open-project={row4Tall.id}
             data-preview-src={getVideoUrl(row4Tall.videoFile)}
+            data-reticle-label={`SCREEN · ${formatDuration(row4Tall.durationSec)}`}
             aria-label={`Screen ${row4Tall.title}`}
           >
             <div class="card-media card-media-tall" style={`aspect-ratio: ${row4Tall.width} / ${row4Tall.height}`}>
@@ -221,6 +235,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                 height={row4Tall.height}
                 loading="lazy"
                 decoding="async"
+                class="parallax-img"
               />
               <div class="hover-video-slot" aria-hidden="true"></div>
               <div class="card-hud" aria-hidden="true">
@@ -249,14 +264,16 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
           {row4Stack.map((item) => (
             <article
               class="work-card reveal-on-scroll"
-              style={`view-transition-name: vt-${item.id}`}
+              data-project-id={item.id}
               data-category={item.category}
+              style={`--card-glow: ${item.accentColor}`}
             >
               <button
                 type="button"
                 class="card-trigger"
                 data-open-project={item.id}
                 data-preview-src={getVideoUrl(item.videoFile)}
+                data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
                 aria-label={`Screen ${item.title}`}
               >
                 <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
@@ -267,6 +284,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                     height={item.height}
                     loading="lazy"
                     decoding="async"
+                    class="parallax-img"
                   />
                   <div class="hover-video-slot" aria-hidden="true"></div>
                   <div class="card-hud" aria-hidden="true">
@@ -295,19 +313,21 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       </div>
     </div>
 
-    <!-- Flat Filtered Grid (shown cleanly when filtering a specific category) -->
+    <!-- Flat Filtered Grid (cards morph cleanly from Bento via dynamic card-${id} VT names) -->
     <div class="filtered-grid" data-filtered-grid hidden>
       {projects.map((item) => (
         <article
           class="work-card filtered-item"
+          data-project-id={item.id}
           data-category={item.category}
-          style={`view-transition-name: vf-${item.id}`}
+          style={`--card-glow: ${item.accentColor}`}
         >
           <button
             type="button"
             class="card-trigger"
             data-open-project={item.id}
             data-preview-src={getVideoUrl(item.videoFile)}
+            data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
             aria-label={`Screen ${item.title}`}
           >
             <div class="card-media filtered-media">
@@ -344,20 +364,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       ))}
     </div>
 
-    <!-- Static Graphic & Branding Drop-In Slot (zero fake projects) -->
-    <div class="graphic-empty" data-graphic-empty hidden>
-      <p class="meta-label">Static Archive Slot</p>
-      <h3 class="display-serif">Graphic Design &amp; Branding <em>Case Studies</em></h3>
-      <p>
-        Brand identities, social campaign decks, posters, and print layouts can be added here directly
-        in <code>src/data/projects.ts</code> whenever the final image boards are ready—no code redesign required.
-      </p>
-      <button type="button" class="btn btn-ghost" data-reset-filter>
-        Back to all 19 motion &amp; video works
-      </button>
-    </div>
-
-    <!-- Expandable Contact Sheet Archive (Frames 11–19) -->
+    <!-- Smoothly Animated Expandable Contact Sheet Archive (Frames 11–19) -->
     <details class="archive-drawer" data-archive-drawer>
       <summary class="archive-summary">
         <span class="archive-summary-left">
@@ -369,11 +376,12 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
 
       <div class="archive-grid">
         {archive.map((item) => (
-          <article class="archive-card">
+          <article class="archive-card" style={`--card-glow: ${item.accentColor}`}>
             <button
               type="button"
               class="card-trigger"
               data-open-project={item.id}
+              data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen archive reel ${item.title}`}
             >
               <div class="archive-media">
@@ -387,7 +395,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                   class={item.aspect === 'portrait' ? 'fit-contain' : ''}
                 />
                 <div class="card-hud compact-hud" aria-hidden="true">
-                  <span class="hud-chip">{item.frame} · {item.width}×{item.height}</span>
+                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
                   <span class="hud-play small-play">
                     <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
                       <path d="M4 2.5v11l9-5.5-9-5.5Z" />
@@ -405,6 +413,9 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       </div>
     </details>
   </div>
+
+  <!-- Contextual magnetic reticle for fine desktop pointers -->
+  <div class="cursor-reticle" data-cursor-reticle aria-hidden="true">SCREEN</div>
 </section>
 
 <style>
@@ -484,8 +495,9 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   }
 
   .filter-count {
-    font-size: var(--text-xs);
-    opacity: 0.7;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    opacity: 0.72;
     font-variant-numeric: tabular-nums;
   }
 
@@ -530,6 +542,18 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   .work-card {
     view-transition-class: work-card;
     min-inline-size: 0;
+    transition:
+      opacity var(--dur-mid) var(--ease-cinema),
+      filter var(--dur-mid) var(--ease-cinema);
+  }
+
+  /* Pure-CSS sibling dimming — focuses attention on hovered frame */
+  @media (hover: hover) and (pointer: fine) {
+    .bento-showcase:has(.work-card:hover) .work-card:not(:hover),
+    .filtered-grid:has(.work-card:hover) .work-card:not(:hover) {
+      opacity: 0.42;
+      filter: saturate(0.72);
+    }
   }
 
   .card-trigger {
@@ -549,6 +573,14 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     border-radius: var(--radius-sm);
     background-color: #141412;
     border: 1px solid var(--line);
+    transition:
+      border-color var(--dur-mid) var(--ease-cinema),
+      box-shadow var(--dur-mid) var(--ease-cinema);
+  }
+
+  .card-trigger:hover .card-media {
+    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 55%, var(--line));
+    box-shadow: 0 18px 46px -22px color-mix(in srgb, var(--card-glow, var(--accent)) 60%, transparent);
   }
 
   .card-media-tall {
@@ -561,6 +593,22 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     block-size: 100%;
     object-fit: cover;
     transition: transform var(--dur-slow) var(--ease-cinema);
+  }
+
+  /* Subtle scroll-linked inner-frame cinema parallax */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes inner-frame-parallax {
+        from { transform: scale(1.1) translateY(-3.5%); }
+        to { transform: scale(1.1) translateY(3.5%); }
+      }
+
+      .card-media .parallax-img {
+        animation: inner-frame-parallax auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
   }
 
   .card-media img.fit-contain {
@@ -604,14 +652,15 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   }
 
   .hud-chip {
-    font-size: 0.6875rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
-    padding: 0.25rem 0.55rem;
+    padding: 0.28rem 0.6rem;
     border-radius: var(--radius-pill);
-    background: rgba(14, 14, 13, 0.72);
+    background: rgba(14, 14, 13, 0.74);
     color: #f2efe9;
     backdrop-filter: blur(8px);
   }
@@ -629,19 +678,21 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     backdrop-filter: blur(8px);
     transition:
       transform var(--dur-fast) var(--ease-cinema),
+      opacity var(--dur-fast) var(--ease-cinema),
       background-color var(--dur-fast) var(--ease-cinema),
       border-color var(--dur-fast) var(--ease-cinema);
   }
 
-  .card-trigger:hover .card-media img {
-    transform: scale(1.03);
+  /* On fine desktop pointers, contextual floating reticle takes over on hover */
+  @media (hover: hover) and (pointer: fine) {
+    .card-trigger:hover .hud-play {
+      opacity: 0;
+      transform: scale(0.85);
+    }
   }
 
-  .card-trigger:hover .hud-play {
-    transform: scale(1.08);
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
+  .card-trigger:hover .card-media img:not(.parallax-img) {
+    transform: scale(1.03);
   }
 
   .card-meta {
@@ -688,7 +739,6 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
 
   .filtered-grid[hidden],
   .bento-showcase[hidden],
-  .graphic-empty[hidden],
   .filtered-item[hidden] {
     display: none;
   }
@@ -697,39 +747,32 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     aspect-ratio: 16 / 10;
   }
 
-  /* Static Graphic & Branding slot */
-  .graphic-empty {
-    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
-    border: 1px dashed var(--line);
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
-    text-align: center;
-  }
-
-  .graphic-empty h3 {
-    font-size: var(--text-xl);
-    margin: 0.5rem 0 0.75rem;
-  }
-
-  .graphic-empty p {
-    margin: 0 auto 1.5rem;
-    max-inline-size: 52ch;
-    color: var(--ink-muted);
-    font-size: var(--text-sm);
-  }
-
-  .graphic-empty code {
-    font-size: 0.85em;
-    padding: 0.12em 0.4em;
-    border-radius: 4px;
-    background: var(--surface-elevated);
-    border: 1px solid var(--line);
-  }
-
-  /* Contact Sheet Archive Drawer */
+  /* Smoothly Animated Contact Sheet Archive Drawer (animate-to-intrinsic-sizes pattern) */
   .archive-drawer {
     margin-block-start: clamp(2.75rem, 5vw, 4rem);
     border-block: 1px solid var(--line);
+    interpolate-size: allow-keywords;
+  }
+
+  .archive-drawer::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--dur-slow) var(--ease-cinema),
+      opacity var(--dur-mid) var(--ease-cinema),
+      content-visibility var(--dur-slow) allow-discrete;
+  }
+
+  .archive-drawer[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive-drawer::details-content {
+      transition: none !important;
+    }
   }
 
   .archive-summary {
@@ -790,6 +833,11 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     border-radius: var(--radius-sm);
     background-color: #141412;
     border: 1px solid var(--line);
+    transition: border-color var(--dur-mid) var(--ease-cinema);
+  }
+
+  .archive-card .card-trigger:hover .archive-media {
+    border-color: color-mix(in srgb, var(--card-glow, var(--accent)) 60%, var(--line));
   }
 
   .archive-media img {
@@ -837,6 +885,41 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     text-overflow: ellipsis;
   }
 
+  /* Contextual floating cursor reticle (desktop fine pointer only) */
+  .cursor-reticle {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 90;
+    pointer-events: none;
+    padding: 0.35rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(14, 14, 13, 0.88);
+    color: #f2efe9;
+    border: 1px solid rgba(226, 109, 84, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    transition: opacity 150ms var(--ease-cinema), transform 150ms var(--ease-cinema);
+  }
+
+  .cursor-reticle.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .cursor-reticle {
+      display: none;
+    }
+  }
+
   @media (max-width: 900px) {
     .bento-row-duo-ratio,
     .bento-row-two,
@@ -860,9 +943,14 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   const bentoAll = document.querySelector<HTMLElement>('[data-bento-all]');
   const filteredGrid = document.querySelector<HTMLElement>('[data-filtered-grid]');
   const filteredItems = document.querySelectorAll<HTMLElement>('.filtered-item');
-  const graphicEmpty = document.querySelector<HTMLElement>('[data-graphic-empty]');
   const archiveDrawer = document.querySelector<HTMLDetailsElement>('[data-archive-drawer]');
-  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filter]');
+
+  function syncTransitionNames(container: HTMLElement | null, enable: boolean) {
+    container?.querySelectorAll<HTMLElement>('[data-project-id]').forEach((card) => {
+      const id = card.dataset.projectId;
+      card.style.viewTransitionName = enable && !card.hidden && id ? `card-${id}` : '';
+    });
+  }
 
   function applyFilter(cat: string) {
     tabs.forEach((t) => {
@@ -871,21 +959,14 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
       t.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
-    if (!bentoAll || !filteredGrid || !graphicEmpty || !archiveDrawer) return;
+    if (!bentoAll || !filteredGrid || !archiveDrawer) return;
 
     if (cat === 'all') {
       bentoAll.hidden = false;
       filteredGrid.hidden = true;
-      graphicEmpty.hidden = true;
       archiveDrawer.hidden = false;
-    } else if (cat === 'graphic') {
-      bentoAll.hidden = true;
-      filteredGrid.hidden = true;
-      graphicEmpty.hidden = false;
-      archiveDrawer.hidden = true;
     } else {
       bentoAll.hidden = true;
-      graphicEmpty.hidden = true;
       archiveDrawer.hidden = true;
       filteredGrid.hidden = false;
       filteredItems.forEach((item) => {
@@ -895,11 +976,31 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
   }
 
   function setFilterWithTransition(cat: string) {
-    if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      document.startViewTransition(() => applyFilter(cat));
-    } else {
+    const canMorph =
+      Boolean(document.startViewTransition) &&
+      matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    if (!canMorph) {
       applyFilter(cat);
+      return;
     }
+
+    // Snapshot only the currently visible container's cards with unified card-${id} names
+    const wasAll = !bentoAll?.hidden;
+    syncTransitionNames(wasAll ? bentoAll : filteredGrid, true);
+    syncTransitionNames(wasAll ? filteredGrid : bentoAll, false);
+
+    const vt = document.startViewTransition(() => {
+      applyFilter(cat);
+      const isAll = cat === 'all';
+      syncTransitionNames(isAll ? bentoAll : filteredGrid, true);
+      syncTransitionNames(isAll ? filteredGrid : bentoAll, false);
+    });
+
+    vt.finished.finally(() => {
+      syncTransitionNames(bentoAll, false);
+      syncTransitionNames(filteredGrid, false);
+    });
   }
 
   tabs.forEach((tab) => {
@@ -908,16 +1009,11 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
     });
   });
 
-  resetBtn?.addEventListener('click', () => {
-    setFilterWithTransition('all');
-  });
+  // Zero-upfront-bandwidth silent hover preview on both work cards and hero peek strip
+  const canHoverFine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-  // Zero-upfront-bandwidth silent hover preview on desktop fine pointers
-  const canHoverPreview =
-    matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    matchMedia('(prefers-reduced-motion: no-preference)').matches;
-
-  if (canHoverPreview) {
+  if (canHoverFine && allowMotion) {
     document.querySelectorAll<HTMLButtonElement>('[data-preview-src]').forEach((trigger) => {
       let timer: number | undefined;
       let activeVideo: HTMLVideoElement | null = null;
@@ -944,7 +1040,7 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
           );
           activeVideo = v;
           slot.replaceChildren(v);
-        }, 260);
+        }, 220);
       });
 
       trigger.addEventListener('pointerleave', () => {
@@ -959,5 +1055,45 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
         }
       });
     });
+
+    // Contextual floating cursor reticle tracking pointer inside media frames
+    const reticle = document.querySelector<HTMLElement>('[data-cursor-reticle]');
+    if (reticle) {
+      let tx = 0;
+      let ty = 0;
+      let raf = 0;
+
+      const paintReticle = () => {
+        raf = 0;
+        reticle.style.insetInlineStart = `${tx}px`;
+        reticle.style.insetBlockStart = `${ty}px`;
+      };
+
+      document.querySelectorAll<HTMLElement>('[data-reticle-label]').forEach((card) => {
+        const media = card.querySelector<HTMLElement>('.card-media, .archive-media');
+        if (!media) return;
+        const label = card.dataset.reticleLabel || 'SCREEN';
+
+        media.addEventListener('pointerenter', (e) => {
+          tx = e.clientX;
+          ty = e.clientY;
+          reticle.textContent = label;
+          paintReticle();
+          reticle.classList.add('is-visible');
+        });
+
+        media.addEventListener('pointermove', (e) => {
+          tx = e.clientX;
+          ty = e.clientY;
+          if (!raf) raf = requestAnimationFrame(paintReticle);
+        });
+
+        media.addEventListener('pointerleave', () => {
+          reticle.classList.remove('is-visible');
+        });
+      });
+
+      window.addEventListener('scroll', () => reticle.classList.remove('is-visible'), { passive: true });
+    }
   }
 </script>

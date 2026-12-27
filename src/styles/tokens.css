@@ -72,6 +72,7 @@
   /* Typography */
   --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Fluid scale (rem-based, max <= 2.5x min per WCAG resize rules) */
   --text-xs: 0.75rem;
