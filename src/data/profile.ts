@@ -82,7 +82,7 @@ export const profile = {
     { code: 'Pr', name: 'Premiere Pro', role: 'Editing & Pacing' },
     { code: 'Ps', name: 'Photoshop', role: 'Compositing' },
     { code: 'Ai', name: 'Illustrator', role: 'Vector Assets' },
-    { code: 'Cc', name: 'CapCut', role: 'Fast Social Cuts' },
-    { code: 'Cv', name: 'Canva', role: 'Rapid Layouts' },
+    { code: 'Cc', name: 'CapCut', role: 'Social Turnaround' },
+    { code: 'Cv', name: 'Canva', role: 'Brand Systems' },
   ] satisfies ToolItem[],
 };

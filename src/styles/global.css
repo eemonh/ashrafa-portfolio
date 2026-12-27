@@ -191,6 +191,25 @@ body {
   view-transition-name: none;
 }
 
+/* Circular iris reveal scoped strictly to theme toggle */
+html[data-theme-transition] {
+  view-transition-name: root;
+}
+
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-theme-transition]::view-transition-new(root) {
+  z-index: 9999;
+}
+
 ::view-transition {
   pointer-events: none;
 }

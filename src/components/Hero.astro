@@ -425,6 +425,26 @@ const showreelId = 'editing-02';
     object-position: center top;
   }
 
+  /* Subtle scroll-linked lens parallax on the 35mm hero portrait */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes portrait-parallax {
+        from { translate: 0 -4%; }
+        to { translate: 0 4%; }
+      }
+
+      .portrait-wrap :global(picture) {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        scale: 1.09;
+        animation: portrait-parallax auto linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+
   .frame-caption {
     display: flex;
     flex-wrap: wrap;
@@ -604,38 +624,37 @@ const showreelId = 'editing-02';
 </style>
 
 <script>
-  // Live valid 24fps SMPTE timecode mapped to scroll progress (00:00:00:00 -> 00:01:00:00)
+  // Live 24fps SMPTE session clock while Hero is visible (scroll-mapped TC lives in sticky Header)
   const tcEl = document.querySelector<HTMLElement>('[data-live-tc]');
-  if (tcEl) {
-    const TOTAL_FRAMES = 60 * 24; // 60-second cut @ 24fps
+  if (tcEl && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const startTs = performance.now();
+    let timerId: number | undefined;
     const pad = (n: number) => String(n).padStart(2, '0');
-    const formatSmpte = (pct: number) => {
-      const clamped = Math.min(Math.max(pct, 0), 1);
-      const total = Math.round(clamped * TOTAL_FRAMES);
-      const frames = total % 24;
-      const secsTotal = Math.floor(total / 24);
-      const secs = secsTotal % 60;
-      const mins = Math.floor(secsTotal / 60) % 60;
-      const hrs = Math.floor(secsTotal / 3600);
-      return `TC ${pad(hrs)}:${pad(mins)}:${pad(secs)}:${pad(frames)}`;
+
+    const tick = () => {
+      const totalFrames = Math.floor(((performance.now() - startTs) / 1000) * 24);
+      const ff = totalFrames % 24;
+      const totalSec = Math.floor(totalFrames / 24);
+      const ss = totalSec % 60;
+      const mm = Math.floor(totalSec / 60) % 60;
+      const hh = Math.floor(totalSec / 3600) % 24;
+      tcEl.textContent = `TC ${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(ff)}`;
     };
 
-    let raf = 0;
-    const updateTc = () => {
-      raf = 0;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = scrollable > 0 ? window.scrollY / scrollable : 0;
-      tcEl.textContent = formatSmpte(pct);
-    };
-
-    updateTc();
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!raf) raf = requestAnimationFrame(updateTc);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          if (!timerId) {
+            tick();
+            timerId = window.setInterval(tick, 1000 / 24);
+          }
+        } else if (timerId) {
+          clearInterval(timerId);
+          timerId = undefined;
+        }
       },
-      { passive: true },
+      { threshold: 0.05 },
     );
-    window.addEventListener('resize', updateTc, { passive: true });
+    observer.observe(tcEl);
   }
 </script>
