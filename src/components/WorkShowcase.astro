@@ -2,7 +2,8 @@
 import {
   projects,
   categoryTabs,
-  getVideoUrl,
+  getPreviewUrl,
+  getPreviewStartSec,
   formatDuration,
   formatAspectLabel,
 } from '../data/projects';
@@ -72,7 +73,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
               type="button"
               class="card-trigger"
               data-open-project={item.id}
-              data-preview-src={getVideoUrl(item.videoFile)}
+              data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
               data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
@@ -123,7 +125,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
               type="button"
               class="card-trigger"
               data-open-project={item.id}
-              data-preview-src={getVideoUrl(item.videoFile)}
+              data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
               data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
@@ -174,7 +177,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
               type="button"
               class="card-trigger"
               data-open-project={item.id}
-              data-preview-src={getVideoUrl(item.videoFile)}
+              data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
               data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen ${item.title}`}
             >
@@ -223,7 +227,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
             type="button"
             class="card-trigger"
             data-open-project={row4Tall.id}
-            data-preview-src={getVideoUrl(row4Tall.videoFile)}
+            data-preview-src={getPreviewUrl(row4Tall.id)}
+            data-preview-offset={getPreviewStartSec(row4Tall.id)}
             data-reticle-label={`SCREEN · ${formatDuration(row4Tall.durationSec)}`}
             aria-label={`Screen ${row4Tall.title}`}
           >
@@ -272,7 +277,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
                 type="button"
                 class="card-trigger"
                 data-open-project={item.id}
-                data-preview-src={getVideoUrl(item.videoFile)}
+                data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
                 data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
                 aria-label={`Screen ${item.title}`}
               >
@@ -326,7 +332,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
             type="button"
             class="card-trigger"
             data-open-project={item.id}
-            data-preview-src={getVideoUrl(item.videoFile)}
+            data-preview-src={getPreviewUrl(item.id)}
+                  data-preview-offset={getPreviewStartSec(item.id)}
             data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
             aria-label={`Screen ${item.title}`}
           >
@@ -381,6 +388,8 @@ const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p
               type="button"
               class="card-trigger"
               data-open-project={item.id}
+              data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
               data-reticle-label={`SCREEN · ${formatDuration(item.durationSec)}`}
               aria-label={`Screen archive reel ${item.title}`}
             >

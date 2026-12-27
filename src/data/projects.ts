@@ -30,6 +30,16 @@ export function getVideoUrl(videoFile: string): string {
   return mediaBaseUrl ? `${mediaBaseUrl}/videos/${videoFile}` : `/videos/${videoFile}`;
 }
 
+export function getPreviewUrl(id: string): string {
+  return mediaBaseUrl ? `${mediaBaseUrl}/previews/${id}.webm` : `/previews/${id}.webm`;
+}
+
+export function getPreviewStartSec(id: string): number {
+  if (id === 'motion-07') return 0;
+  if (id === 'commercial-05') return 1.02;
+  return 1.5;
+}
+
 export function formatDuration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const mins = Math.floor(s / 60);

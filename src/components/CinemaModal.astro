@@ -960,9 +960,12 @@ const modalPayload = projects.map((p, idx) => ({
       const idx = items.findIndex((x) => x.id === id);
       if (idx === -1) return;
 
-      // Carry over live hover preview currentTime if active
+      // Carry over live hover preview currentTime (accounting for preview clip start offset)
       const hoverVid = triggerEl?.querySelector<HTMLVideoElement>('.hover-video-slot video');
-      const startTime = hoverVid && !Number.isNaN(hoverVid.currentTime) ? hoverVid.currentTime : 0;
+      const offset = Number(triggerEl?.dataset.previewOffset || 0);
+      const startTime = hoverVid && !Number.isNaN(hoverVid.currentTime) && hoverVid.currentTime > 0
+        ? offset + hoverVid.currentTime
+        : 0;
 
       // Assign shared-element view transition name from clicked thumbnail -> screening stage
       sourceMediaEl = triggerEl?.querySelector<HTMLElement>('.card-media, .peek-media, .archive-media') || null;

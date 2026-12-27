@@ -21,8 +21,8 @@ npm run preview  # preview built dist/
 ## Hosting ($0/mo on Cloudflare Pages + R2)
 
 1. **Deploy site:** Connect this repo to **Cloudflare Pages** (build command: `npm run build`, output directory: `dist`).
-2. **Move videos to Cloudflare R2** *(recommended for global speed & $0 egress)*:
-   - Upload `public/videos/*.mp4` into an R2 bucket under `videos/`.
+2. **Move videos & hover previews to Cloudflare R2** *(recommended for global speed & $0 egress)*:
+   - Upload `public/videos/*.mp4` under `videos/` and `public/previews/*.webm` under `previews/` in an R2 bucket.
    - Enable public access (custom domain `media.yourdomain.com` or `r2.dev`).
    - Set `PUBLIC_MEDIA_BASE_URL=https://media.yourdomain.com` in Cloudflare Pages environment variables and redeploy.
-   - Once verified, you can remove `public/videos/` from the repo.
+   - Once verified, you can remove `public/videos/` and `public/previews/` from the repo.

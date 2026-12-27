@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import portraitImg from '../assets/portrait.png';
 import { profile } from '../data/profile';
-import { projects, getVideoUrl, formatDuration } from '../data/projects';
+import { projects, getPreviewUrl, getPreviewStartSec, formatDuration } from '../data/projects';
 
 const peekWorks = projects.filter((p) => p.heroPeek).slice(0, 3);
 const showreelId = 'editing-02';
@@ -62,7 +62,8 @@ const showreelId = 'editing-02';
               type="button"
               class="peek-card"
               data-open-project={item.id}
-              data-preview-src={getVideoUrl(item.videoFile)}
+              data-preview-src={getPreviewUrl(item.id)}
+              data-preview-offset={getPreviewStartSec(item.id)}
               style={`--card-glow: ${item.accentColor}`}
               aria-label={`Play ${item.title} (${item.categoryLabel})`}
             >
