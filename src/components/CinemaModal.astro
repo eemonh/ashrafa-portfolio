@@ -35,9 +35,12 @@ const modalPayload = projects.map((p, idx) => ({
         <span class="meta-label" id="cinema-cat">Commercial</span>
       </div>
 
-      <button type="button" class="modal-close-btn" id="cinema-close" aria-label="Close screening room" autofocus>
-        <span aria-hidden="true">×</span>
-      </button>
+      <div class="topbar-right">
+        <span class="meta-label kbd-hint" aria-hidden="true">SPACE PLAY · ←/→ REELS · ESC CLOSE</span>
+        <button type="button" class="modal-close-btn" id="cinema-close" aria-label="Close screening room" autofocus>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
     </div>
 
     <div class="cinema-body">
@@ -259,10 +262,23 @@ const modalPayload = projects.map((p, idx) => ({
     z-index: 4;
   }
 
-  .cinema-counter-group {
+  .cinema-counter-group,
+  .topbar-right {
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
+  }
+
+  .kbd-hint {
+    color: #827c72;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 720px) {
+    .kbd-hint {
+      display: none;
+    }
   }
 
   .cinema-counter-group .meta-label {
@@ -290,13 +306,17 @@ const modalPayload = projects.map((p, idx) => ({
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
-    transition: background-color var(--dur-fast), border-color var(--dur-fast);
+    transition:
+      background-color var(--dur-fast) var(--ease-cinema),
+      border-color var(--dur-fast) var(--ease-cinema),
+      transform var(--dur-fast) var(--ease-cinema);
   }
 
   .modal-close-btn:hover {
     background-color: #e26d54;
     border-color: #e26d54;
     color: #120e0d;
+    transform: rotate(90deg);
   }
 
   .cinema-body {
@@ -995,6 +1015,26 @@ const modalPayload = projects.map((p, idx) => ({
       if (!dialog!.open) return;
       videoEl!.pause();
       if (hudTimer) clearTimeout(hudTimer);
+
+      const isSourceVisible = (() => {
+        if (!sourceMediaEl || !sourceMediaEl.isConnected) return false;
+        const r = sourceMediaEl.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+      })();
+
+      if (isSourceVisible && document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const target = sourceMediaEl!;
+        stageEl!.style.viewTransitionName = 'active-reel';
+        const vt = document.startViewTransition(() => {
+          stageEl!.style.viewTransitionName = '';
+          target.style.viewTransitionName = 'active-reel';
+          dialog!.close();
+        });
+        vt.finished.finally(() => {
+          target.style.viewTransitionName = '';
+        });
+        return;
+      }
 
       if (!supportsTopLayerExit()) {
         dialog!.setAttribute('data-closing', '');

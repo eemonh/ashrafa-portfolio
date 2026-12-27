@@ -256,6 +256,13 @@ const showreelId = 'editing-02';
     text-align: start;
     cursor: pointer;
     min-inline-size: 0;
+    transition: opacity var(--dur-mid) var(--ease-cinema);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .peek-strip:has(.peek-card:hover) .peek-card:not(:hover) {
+      opacity: 0.48;
+    }
   }
 
   .peek-media {

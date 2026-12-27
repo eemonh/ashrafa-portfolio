@@ -18,6 +18,7 @@
   --line-light: rgba(24, 23, 21, 0.14);
   --accent-light: #b9442e;
   --accent-ink-light: #fcfaf6;
+  --grain-light: 0.032;
 
   --bg-dark: #0e0e0d;
   --surface-dark: #161614;
@@ -27,6 +28,7 @@
   --line-dark: rgba(242, 239, 233, 0.14);
   --accent-dark: #e26d54;
   --accent-ink-dark: #120e0d;
+  --grain-dark: 0.045;
 
   /* Resolved semantic tokens (fallback for browsers without light-dark()) */
   --bg: var(--bg-light);
@@ -37,6 +39,7 @@
   --line: var(--line-light);
   --accent: var(--accent-light);
   --accent-ink: var(--accent-ink-light);
+  --grain-opacity: var(--grain-light);
   --scrollbar-track: #e9e4da;
   --scrollbar-thumb: #6f6a61;
 
@@ -49,6 +52,7 @@
     --line: var(--line-dark);
     --accent: var(--accent-dark);
     --accent-ink: var(--accent-ink-dark);
+    --grain-opacity: var(--grain-dark);
     --scrollbar-track: #171715;
     --scrollbar-thumb: #7b766d;
   }
@@ -68,6 +72,13 @@
 
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   accent-color: var(--accent);
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    --grain-opacity: var(--grain-dark);
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    --grain-opacity: var(--grain-light);
+  }
 
   /* Typography */
   --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -92,7 +103,9 @@
 
   /* Motion */
   --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 180ms;
   --dur-mid: 380ms;
-  --dur-slow: 620ms;
+  --dur-slow: 680ms;
+  --dur-xslow: 960ms;
 }
