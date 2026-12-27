@@ -64,20 +64,90 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
 
     <div class="tools-strip section-rule reveal-on-scroll">
       <div class="tools-heading">
-        <p class="meta-label tools-label">Primary Stack</p>
-        <p class="tools-note">Hybrid Adobe + AI pipeline</p>
+        <div>
+          <p class="meta-label tools-label">Primary Stack</p>
+          <p class="tools-note">Hybrid Adobe + AI pipeline</p>
+        </div>
+        <button
+          type="button"
+          class="marquee-toggle"
+          data-marquee-toggle
+          aria-label="Pause scrolling tools"
+        >
+          <svg class="icon-pause" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4 2.5h3v11H4zm5 0h3v11H9z" />
+          </svg>
+          <svg class="icon-play" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+          </svg>
+          <span class="meta-label" data-marquee-label>Pause</span>
+        </button>
       </div>
-      <ul class="tools-list">
-        {profile.tools.map((tool) => (
-          <li class="tool-badge">
-            <span class="tool-glyph" aria-hidden="true">{tool.code}</span>
-            <span class="tool-info">
-              <strong>{tool.name}</strong>
-              <span>{tool.role}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+
+      <div class="marquee-viewport" data-marquee-viewport>
+        <div class="marquee-track">
+          {[0, 1].map((copyIdx) => (
+            <ul class="tools-marquee-group" aria-hidden={copyIdx === 1 ? 'true' : undefined}>
+              {profile.tools.map((tool) => (
+                <li class:list={['tool-badge', `tool-${tool.code.toLowerCase()}`]}>
+                  <span class="tool-icon" aria-hidden="true">
+                    {tool.code === 'Ae' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill="#00005B" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                        <path d="M13.5 22.8h-4l-.9 2.7H6.2l4.1-11.8h2.6l4.1 11.8h-2.5l-1-2.7Zm-3.3-2h2.7l-1.35-4-1.35 4Zm12.8 4.9c-2.8 0-4.6-1.8-4.6-4.7 0-2.9 1.8-4.8 4.5-4.8 2.8 0 4.3 1.9 4.3 4.6v.8h-6.4c.1 1.4 1 2.2 2.4 2.2 1 0 1.7-.4 2.1-1.1l1.8 1c-.8 1.3-2.2 2-4.1 2Zm-2.2-5.7h4c-.1-1.2-.8-2-2-2s-1.8.8-2 2Z" fill="#9999FF" />
+                      </svg>
+                    )}
+                    {tool.code === 'Pr' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill="#00005B" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                        <path d="M9.2 13.7h4.5c2.5 0 4.1 1.5 4.1 3.9 0 2.4-1.6 3.9-4.1 3.9h-2.1v4H9.2V13.7Zm4.2 5.8c1.2 0 1.9-.7 1.9-1.9 0-1.2-.7-1.9-1.9-1.9h-1.8v3.8h1.8Zm6.7-3h2.2v1.6c.5-1.1 1.5-1.8 2.9-1.8h.5v2.3h-.7c-1.7 0-2.6.9-2.6 2.8v3.9h-2.3v-9Z" fill="#9999FF" />
+                      </svg>
+                    )}
+                    {tool.code === 'Ps' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill="#001E36" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                        <path d="M8.8 13.7h4.5c2.5 0 4.1 1.5 4.1 3.9 0 2.4-1.6 3.9-4.1 3.9h-2.1v4H8.8V13.7Zm4.2 5.8c1.2 0 1.9-.7 1.9-1.9 0-1.2-.7-1.9-1.9-1.9h-1.8v3.8h1.8Zm9.8 6.2c-2.2 0-3.7-.9-4.1-2.5l2.1-.6c.3.8 1 1.2 2 1.2 1 0 1.6-.4 1.6-1 0-.6-.5-.9-1.6-1.1l-1.1-.2c-1.8-.3-2.9-1.2-2.9-2.7 0-1.7 1.5-2.8 3.6-2.8 1.9 0 3.3.8 3.7 2.2l-2 .6c-.3-.7-.9-1-1.7-1-.9 0-1.4.4-1.4.9 0 .5.4.8 1.4 1l1.2.2c2 .3 3 1.2 3 2.8 0 1.8-1.5 3-3.8 3Z" fill="#31A8FF" />
+                      </svg>
+                    )}
+                    {tool.code === 'Ai' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill="#330000" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                        <path d="M16.1 22.8h-4l-.9 2.7H8.8l4.1-11.8h2.6l4.1 11.8h-2.5l-1-2.7Zm-3.3-2h2.7l-1.35-4-1.35 4Zm9.6-6.2a1.4 1.4 0 1 1 2.8 0 1.4 1.4 0 0 1-2.8 0Zm.2 2.4h2.4v8.5h-2.4V17Z" fill="#FF9A00" />
+                      </svg>
+                    )}
+                    {tool.code === 'Cc' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill="#141414" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                        <path d="M26.5 11.5 14 18l12.5 6.5" stroke="#f5f5f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M9.5 12.2h8.8L22 14.3" stroke="#f5f5f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M9.5 23.8h8.8L22 21.7" stroke="#f5f5f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M9.5 12.2v11.6" stroke="#f5f5f5" stroke-width="2.4" stroke-linecap="round" />
+                      </svg>
+                    )}
+                    {tool.code === 'Cv' && (
+                      <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <defs>
+                          <linearGradient id={`canva-grad-${copyIdx}`} x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00C4CC" />
+                            <stop offset="55%" stop-color="#4A7CF7" />
+                            <stop offset="100%" stop-color="#7D2AE8" />
+                          </linearGradient>
+                        </defs>
+                        <rect x="1" y="1" width="34" height="34" rx="8" fill={`url(#canva-grad-${copyIdx})`} />
+                        <path d="M23.5 21.8c-1.1 1.9-3.1 3.1-5.6 3.1-3.8 0-6.4-2.7-6.4-6.9 0-4.4 2.9-7.4 6.9-7.4 2.3 0 4.2 1 5.1 2.7l-2.3 1.3c-.6-1-1.6-1.6-2.9-1.6-2.4 0-4.1 1.9-4.1 4.9 0 2.9 1.6 4.6 3.9 4.6 1.5 0 2.7-.7 3.3-1.9l2.1 1.2Z" fill="#ffffff" />
+                      </svg>
+                    )}
+                  </span>
+                  <span class="tool-info">
+                    <strong>{tool.name}</strong>
+                    <span>{tool.role}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 
@@ -270,18 +340,25 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     color: var(--accent-ink);
   }
 
-  /* Primary Stack */
+  /* Primary Stack — Seamless Infinite Horizontal Marquee */
   .tools-strip {
     margin-block-start: clamp(2.25rem, 4.5vw, 3.5rem);
     padding-block-start: 1.85rem;
-    display: grid;
-    grid-template-columns: 11.5rem minmax(0, 1fr);
-    gap: 1.25rem 2rem;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .tools-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
   }
 
   .tools-label {
-    margin: 0.45rem 0 0.25rem;
+    margin: 0 0 0.2rem;
   }
 
   .tools-note {
@@ -290,20 +367,108 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     color: var(--ink-muted);
   }
 
-  .tools-list {
+  .marquee-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: 2rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-cinema),
+      color var(--dur-fast) var(--ease-cinema),
+      background-color var(--dur-fast) var(--ease-cinema);
+  }
+
+  .marquee-toggle:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  .marquee-toggle .icon-play {
+    display: none;
+  }
+
+  .tools-strip.is-paused .marquee-toggle .icon-pause {
+    display: none;
+  }
+
+  .tools-strip.is-paused .marquee-toggle .icon-play {
+    display: block;
+  }
+
+  .marquee-viewport {
+    position: relative;
+    overflow: hidden;
+    padding-block: 0.25rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 0.9rem;
+    will-change: transform;
+  }
+
+  .tools-marquee-group {
+    display: flex;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-    gap: 0.75rem;
+    gap: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track {
+      animation: tools-marquee 26s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track,
+    .marquee-viewport:focus-within .marquee-track,
+    .tools-strip.is-paused .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-toggle {
+      display: none;
+    }
+
+    .marquee-viewport {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .tools-marquee-group[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  @keyframes tools-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(-50% - 0.45rem), 0, 0);
+    }
   }
 
   .tool-badge {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.65rem 0.85rem;
+    gap: 0.85rem;
+    min-inline-size: 13.75rem;
+    padding: 0.72rem 1.05rem 0.72rem 0.78rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     background-color: var(--surface);
@@ -315,38 +480,31 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
 
   .tool-badge:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+    border-color: color-mix(in srgb, var(--ink) 34%, transparent);
     background-color: var(--surface-elevated);
   }
 
-  .tool-glyph {
+  .tool-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     inline-size: 2.35rem;
     block-size: 2.35rem;
-    border-radius: 0.45rem;
-    background-color: var(--ink);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
     flex-shrink: 0;
-    transition:
-      background-color var(--dur-fast) var(--ease-cinema),
-      color var(--dur-fast) var(--ease-cinema);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    transition: transform var(--dur-fast) var(--ease-expo, var(--ease-cinema));
   }
 
-  .tool-badge:hover .tool-glyph {
-    background-color: var(--accent);
-    color: var(--accent-ink);
+  .tool-badge:hover .tool-icon {
+    transform: scale(1.06);
   }
 
   .tool-info {
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
+    white-space: nowrap;
   }
 
   .tool-info strong {
@@ -592,4 +750,16 @@ const pillarRows = profile.skillPillars.map((pillar, idx) => {
     listEl.addEventListener('pointerleave', hideFloat);
     window.addEventListener('scroll', hideFloat, { passive: true });
   }
+
+  // Accessible Pause/Play control for the Primary Stack marquee (WCAG 2.2.2)
+  const stripEl = document.querySelector<HTMLElement>('.tools-strip');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+  const toggleLabel = toggleBtn?.querySelector<HTMLElement>('[data-marquee-label]');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!stripEl) return;
+    const paused = stripEl.classList.toggle('is-paused');
+    if (toggleLabel) toggleLabel.textContent = paused ? 'Play' : 'Pause';
+    toggleBtn.setAttribute('aria-label', paused ? 'Play scrolling tools' : 'Pause scrolling tools');
+  });
 </script>
