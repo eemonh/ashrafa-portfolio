@@ -1,0 +1,122 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.name} — ${profile.roleTitle}`,
+  description = 'Graphic & Motion Designer, Visualizer, and Video Editor creating commercial spots, editorial cuts, and kinetic animations.',
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://ashrafajaman.pages.dev');
+const ogImageUrl = new URL('/og-card.jpg', Astro.site || 'https://ashrafajaman.pages.dev');
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.roleTitle,
+  description,
+  email: `mailto:${profile.email}`,
+  url: canonicalUrl.href,
+  image: ogImageUrl.href,
+  knowsAbout: [
+    'Motion Graphics',
+    'Video Editing',
+    'Graphic Design',
+    'Visual Storytelling',
+    'Commercial Animation',
+    'Art Direction',
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={ogImageUrl.href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl.href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="scroll-playhead" aria-hidden="true"></div>
+    <slot />
+    <script>
+      // Progressive fallback for scroll-progress indicator
+      if (!CSS.supports('animation-timeline', 'scroll()')) {
+        const bar = document.querySelector<HTMLElement>('.scroll-playhead');
+        if (bar && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          let raf = 0;
+          const update = () => {
+            raf = 0;
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 0;
+            bar.style.transform = `scaleX(${pct})`;
+          };
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (!raf) raf = requestAnimationFrame(update);
+            },
+            { passive: true },
+          );
+          update();
+        }
+      }
+
+      // Progressive fallback for scroll-entry reveal animations
+      if (
+        !CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &&
+        matchMedia('(prefers-reduced-motion: no-preference)').matches
+      ) {
+        const targets = document.querySelectorAll<HTMLElement>('.reveal-on-scroll');
+        const io = new IntersectionObserver(
+          (entries, obs) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('reveal-fallback-visible');
+              obs.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -60px 0px', threshold: 0.08 },
+        );
+        for (const el of targets) {
+          el.classList.add('reveal-fallback-pending');
+          io.observe(el);
+        }
+      }
+    </script>
+  </body>
+</html>

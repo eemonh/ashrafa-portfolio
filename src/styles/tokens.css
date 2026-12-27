@@ -1,0 +1,97 @@
+:root {
+  /* Color scheme default — follows OS preference; overridden cleanly via <meta name="color-scheme"> */
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  /* Raw palette */
+  --bg-light: #f4f1eb;
+  --surface-light: #ebe6dc;
+  --surface-elevated-light: #fcfaf6;
+  --ink-light: #181715;
+  --ink-muted-light: #56524b;
+  --line-light: rgba(24, 23, 21, 0.14);
+  --accent-light: #b9442e;
+  --accent-ink-light: #fcfaf6;
+
+  --bg-dark: #0e0e0d;
+  --surface-dark: #161614;
+  --surface-elevated-dark: #1e1e1b;
+  --ink-dark: #f2efe9;
+  --ink-muted-dark: #aba59b;
+  --line-dark: rgba(242, 239, 233, 0.14);
+  --accent-dark: #e26d54;
+  --accent-ink-dark: #120e0d;
+
+  /* Resolved semantic tokens (fallback for browsers without light-dark()) */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --line: var(--line-light);
+  --accent: var(--accent-light);
+  --accent-ink: var(--accent-ink-light);
+  --scrollbar-track: #e9e4da;
+  --scrollbar-thumb: #6f6a61;
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --ink: var(--ink-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --line: var(--line-dark);
+    --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --scrollbar-track: #171715;
+    --scrollbar-thumb: #7b766d;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --scrollbar-track: light-dark(#e9e4da, #171715);
+    --scrollbar-thumb: light-dark(#6f6a61, #7b766d);
+  }
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent);
+
+  /* Typography */
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Fluid scale (rem-based, max <= 2.5x min per WCAG resize rules) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.95rem);
+  --text-2xl: clamp(2rem, 1.4rem + 2.4vw, 3.6rem);
+  --text-hero: clamp(3.15rem, 2rem + 5.2vw, 7.25rem);
+
+  /* Spacing & Layout */
+  --gutter: clamp(1.1rem, 3vw, 3rem);
+  --container-max: 90rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 380ms;
+  --dur-slow: 620ms;
+}

@@ -1,0 +1,228 @@
+---
+import { profile } from '../data/profile';
+---
+
+<section class="capabilities section-rule" id="capabilities" aria-labelledby="cap-heading">
+  <div class="container">
+    <div class="cap-header reveal-on-scroll">
+      <div>
+        <p class="meta-label">Skills &amp; Pipeline</p>
+        <h2 id="cap-heading" class="display-serif section-title">
+          Craft, <em>Motion</em> &amp; Tools
+        </h2>
+      </div>
+      <p class="cap-subcopy">
+        From storyboarding and key visual direction to fast social cuts and AI-assisted exploration.
+      </p>
+    </div>
+
+    <div class="pillars-grid">
+      {profile.skillPillars.map((pillar) => (
+        <article class="pillar-card reveal-on-scroll">
+          <span class="meta-label pillar-idx">{pillar.index}</span>
+          <h3>{pillar.title}</h3>
+          <ul>
+            {pillar.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+
+    <div class="tools-strip section-rule reveal-on-scroll">
+      <p class="meta-label tools-label">Primary Stack</p>
+      <ul class="tools-list">
+        {profile.tools.map((tool) => (
+          <li class="tool-badge">
+            <span class="tool-glyph" aria-hidden="true">{tool.code}</span>
+            <span class="tool-info">
+              <strong>{tool.name}</strong>
+              <span>{tool.role}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .capabilities {
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .cap-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(2rem, 3.8vw, 3rem);
+  }
+
+  .section-title {
+    font-size: var(--text-2xl);
+    margin: 0.35rem 0 0;
+  }
+
+  .cap-subcopy {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pillar-card {
+    padding: 1.5rem 1.35rem 1.5rem 0;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .pillar-card:not(:first-child) {
+    padding-inline-start: 1.35rem;
+  }
+
+  .pillar-card:last-child {
+    border-inline-end: 0;
+    padding-inline-end: 0;
+  }
+
+  .pillar-idx {
+    display: block;
+    margin-block-end: 0.85rem;
+    color: var(--accent);
+  }
+
+  .pillar-card h3 {
+    margin: 0 0 0.9rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .pillar-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .tools-strip {
+    margin-block-start: clamp(2rem, 4vw, 3rem);
+    padding-block-start: 1.75rem;
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.25rem 2rem;
+    align-items: start;
+  }
+
+  .tools-label {
+    margin: 0.65rem 0 0;
+  }
+
+  .tools-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tool-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+  }
+
+  .tool-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: 0.45rem;
+    background-color: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+
+  .tool-info {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .tool-info strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tool-info span {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 960px) {
+    .pillars-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pillar-card:nth-child(2n) {
+      border-inline-end: 0;
+      padding-inline-end: 0;
+    }
+
+    .pillar-card:nth-child(n + 3) {
+      border-block-start: 1px solid var(--line);
+      padding-inline-start: 0;
+    }
+
+    .pillar-card:nth-child(4) {
+      padding-inline-start: 1.35rem;
+    }
+
+    .tools-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pillars-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pillar-card,
+    .pillar-card:not(:first-child),
+    .pillar-card:nth-child(4) {
+      padding: 1.25rem 0;
+      border-inline-end: 0;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .pillar-card:first-child {
+      border-block-start: 0;
+    }
+  }
+</style>

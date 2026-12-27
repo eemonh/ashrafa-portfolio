@@ -1,0 +1,497 @@
+---
+import { projects, getVideoUrl, formatDuration, formatAspectLabel } from '../data/projects';
+
+const modalPayload = projects.map((p, idx) => ({
+  id: p.id,
+  indexLabel: `${String(idx + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`,
+  title: p.title,
+  subtitle: p.subtitle,
+  categoryLabel: p.categoryLabel,
+  role: p.role,
+  tools: p.tools,
+  brief: p.brief,
+  width: p.width,
+  height: p.height,
+  aspectLabel: formatAspectLabel(p.width, p.height),
+  durationLabel: formatDuration(p.durationSec),
+  videoUrl: getVideoUrl(p.videoFile),
+  posterUrl: p.posterFile,
+  isLowRes: Math.max(p.width, p.height) < 360,
+}));
+---
+
+<dialog
+  id="cinema-modal"
+  class="cinema-dialog"
+  closedby="any"
+  aria-labelledby="cinema-title"
+>
+  <div class="cinema-shell">
+    <div class="cinema-topbar">
+      <div class="cinema-counter-group">
+        <span class="modal-tally" aria-hidden="true"></span>
+        <span class="meta-label" id="cinema-index">01 / {projects.length}</span>
+        <span class="meta-label" id="cinema-cat">Commercial</span>
+      </div>
+
+      <form method="dialog" class="close-form">
+        <button type="submit" class="modal-close-btn" aria-label="Close screening room" autofocus>
+          <span aria-hidden="true">×</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="cinema-body">
+      <div class="cinema-stage">
+        <video
+          id="cinema-video"
+          controls
+          playsinline
+          preload="none"
+          width="960"
+          height="540"
+        ></video>
+      </div>
+
+      <aside class="cinema-details">
+        <h1 id="cinema-title" class="display-serif cinema-heading">Project Title</h1>
+        <p id="cinema-subtitle" class="cinema-subtitle"></p>
+
+        <dl class="cinema-specs">
+          <div>
+            <dt class="meta-label">Role</dt>
+            <dd id="cinema-role"></dd>
+          </div>
+          <div>
+            <dt class="meta-label">Format</dt>
+            <dd id="cinema-format"></dd>
+          </div>
+          <div>
+            <dt class="meta-label">Duration</dt>
+            <dd id="cinema-duration"></dd>
+          </div>
+        </dl>
+
+        <p id="cinema-brief" class="cinema-brief"></p>
+
+        <p id="cinema-res-note" class="res-note" hidden>
+          Web preview exported from Canva. Higher-resolution master available on request.
+        </p>
+
+        <ul id="cinema-tools" class="tools-pills" aria-label="Tools used"></ul>
+
+        <div class="cinema-nav-row">
+          <button type="button" class="btn btn-ghost modal-btn" id="cinema-prev">
+            <span aria-hidden="true">←</span>
+            <span>Previous</span>
+          </button>
+          <button type="button" class="btn btn-ghost modal-btn" id="cinema-next">
+            <span>Next</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <a href="#contact" class="btn btn-primary cinema-inquire" id="cinema-inquire">
+          Inquire about similar work →
+        </a>
+      </aside>
+    </div>
+  </div>
+
+  <script type="application/json" id="cinema-data" set:html={JSON.stringify(modalPayload)} />
+</dialog>
+
+<style>
+  /* Component-specific dark-room override per Modern Web Guidance */
+  .cinema-dialog {
+    color-scheme: only dark;
+    background-color: #0c0c0b;
+    color: #f2efe9;
+    accent-color: #e26d54;
+    border: 1px solid rgba(242, 239, 233, 0.16);
+    border-radius: var(--radius-md);
+    padding: 0;
+    margin: auto;
+    inline-size: min(94vw, 78rem);
+    max-block-size: 92svh;
+    overflow: auto;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+  }
+
+  .cinema-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  .cinema-dialog::backdrop {
+    background-color: rgba(6, 6, 5, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .cinema-shell {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .cinema-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+    border-block-end: 1px solid rgba(242, 239, 233, 0.12);
+    background-color: #0c0c0b;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  .cinema-counter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .cinema-counter-group .meta-label {
+    color: #b4aea3;
+  }
+
+  .modal-tally {
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: 50%;
+    background-color: #e26d54;
+  }
+
+  .close-form {
+    margin: 0;
+  }
+
+  .modal-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: 50%;
+    border: 1px solid rgba(242, 239, 233, 0.22);
+    background: transparent;
+    color: #f2efe9;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast);
+  }
+
+  .modal-close-btn:hover {
+    background-color: #e26d54;
+    border-color: #e26d54;
+    color: #120e0d;
+  }
+
+  .cinema-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 0.95fr);
+    gap: 0;
+    min-inline-size: 0;
+  }
+
+  .cinema-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.9rem, 2.2vw, 1.75rem);
+    background-color: #050504;
+    min-block-size: min(46vh, 30rem);
+  }
+
+  .cinema-stage video {
+    max-inline-size: 100%;
+    max-block-size: 72svh;
+    inline-size: auto;
+    block-size: auto;
+    border-radius: var(--radius-sm);
+    background-color: #050504;
+  }
+
+  .cinema-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: clamp(1.25rem, 2.4vw, 2rem);
+    border-inline-start: 1px solid rgba(242, 239, 233, 0.12);
+    background-color: #121210;
+    color: #f2efe9;
+  }
+
+  .cinema-heading {
+    margin: 0;
+    font-size: clamp(1.85rem, 1.5rem + 1.4vw, 2.65rem);
+    color: #f2efe9;
+    line-height: 0.98;
+  }
+
+  .cinema-subtitle {
+    margin: -0.45rem 0 0;
+    font-size: var(--text-sm);
+    color: #b4aea3;
+  }
+
+  .cinema-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    margin: 0;
+    padding-block: 0.95rem;
+    border-block: 1px solid rgba(242, 239, 233, 0.12);
+  }
+
+  .cinema-specs div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cinema-specs dt {
+    color: #9b958b;
+    margin-block-end: 0.2rem;
+  }
+
+  .cinema-specs dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: #f2efe9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cinema-brief {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.62;
+    color: #d6d1c8;
+    text-wrap: pretty;
+  }
+
+  .res-note {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border-inline-start: 2px solid #e26d54;
+    background: rgba(226, 109, 84, 0.1);
+    font-size: var(--text-xs);
+    color: #e6dfd4;
+  }
+
+  .res-note[hidden] {
+    display: none;
+  }
+
+  .tools-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tools-pills :global(li) {
+    font-size: var(--text-xs);
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(242, 239, 233, 0.18);
+    color: #ddd8cf;
+  }
+
+  .cinema-nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-block-start: auto;
+    padding-block-top: 0.5rem;
+  }
+
+  .modal-btn {
+    border-color: rgba(242, 239, 233, 0.2);
+    color: #f2efe9;
+    background-color: transparent;
+  }
+
+  .modal-btn:hover {
+    border-color: #f2efe9;
+    background-color: rgba(242, 239, 233, 0.1);
+  }
+
+  .cinema-inquire {
+    inline-size: 100%;
+    background-color: #f2efe9;
+    color: #111110;
+  }
+
+  .cinema-inquire:hover {
+    background-color: #e26d54;
+    color: #120e0d;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cinema-dialog[open] {
+      animation: modal-fade-in 0.24s var(--ease-cinema);
+    }
+  }
+
+  @keyframes modal-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .cinema-body {
+      grid-template-columns: 1fr;
+    }
+
+    .cinema-stage {
+      min-block-size: 14rem;
+    }
+
+    .cinema-stage video {
+      max-block-size: 52svh;
+    }
+
+    .cinema-details {
+      border-inline-start: 0;
+      border-block-start: 1px solid rgba(242, 239, 233, 0.12);
+    }
+  }
+</style>
+
+<script>
+  interface ModalProject {
+    id: string;
+    indexLabel: string;
+    title: string;
+    subtitle: string;
+    categoryLabel: string;
+    role: string;
+    tools: string[];
+    brief: string;
+    width: number;
+    height: number;
+    aspectLabel: string;
+    durationLabel: string;
+    videoUrl: string;
+    posterUrl: string;
+    isLowRes: boolean;
+  }
+
+  const dialog = document.getElementById('cinema-modal') as HTMLDialogElement | null;
+  const dataEl = document.getElementById('cinema-data');
+  const videoEl = document.getElementById('cinema-video') as HTMLVideoElement | null;
+
+  if (dialog && dataEl && videoEl) {
+    const items: ModalProject[] = JSON.parse(dataEl.textContent || '[]');
+    let currentIndex = 0;
+
+    const elIndex = document.getElementById('cinema-index')!;
+    const elCat = document.getElementById('cinema-cat')!;
+    const elTitle = document.getElementById('cinema-title')!;
+    const elSub = document.getElementById('cinema-subtitle')!;
+    const elRole = document.getElementById('cinema-role')!;
+    const elFormat = document.getElementById('cinema-format')!;
+    const elDur = document.getElementById('cinema-duration')!;
+    const elBrief = document.getElementById('cinema-brief')!;
+    const elResNote = document.getElementById('cinema-res-note')!;
+    const elTools = document.getElementById('cinema-tools')!;
+
+    function loadProject(idx: number, autoplay = true) {
+      currentIndex = (idx + items.length) % items.length;
+      const p = items[currentIndex];
+      elIndex.textContent = p.indexLabel;
+      elCat.textContent = p.categoryLabel;
+      elTitle.textContent = p.title;
+      elSub.textContent = p.subtitle;
+      elRole.textContent = p.role;
+      elFormat.textContent = `${p.aspectLabel} · ${p.width}×${p.height}`;
+      elDur.textContent = p.durationLabel;
+      elBrief.textContent = p.brief;
+      elResNote.hidden = !p.isLowRes;
+
+      elTools.replaceChildren(
+        ...p.tools.map((t) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          return li;
+        }),
+      );
+
+      videoEl!.pause();
+      videoEl!.width = p.width;
+      videoEl!.height = p.height;
+      videoEl!.poster = p.posterUrl;
+      videoEl!.src = p.videoUrl;
+      videoEl!.load();
+      if (autoplay && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        videoEl!.play().catch(() => {});
+      }
+    }
+
+    function openById(id: string) {
+      const idx = items.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      loadProject(idx, true);
+      if (!dialog!.open) dialog!.showModal();
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-open-project]');
+      if (!target) return;
+      const id = target.dataset.openProject;
+      if (id) openById(id);
+    });
+
+    document.getElementById('cinema-prev')?.addEventListener('click', () => {
+      loadProject(currentIndex - 1, true);
+    });
+
+    document.getElementById('cinema-next')?.addEventListener('click', () => {
+      loadProject(currentIndex + 1, true);
+    });
+
+    document.getElementById('cinema-inquire')?.addEventListener('click', () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      dialog.returnValue = '';
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        loadProject(currentIndex + 1, true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        loadProject(currentIndex - 1, true);
+      }
+    });
+
+    // Safari fallback for closedby="any" light dismiss (per Modern Web Guidance)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+  }
+</script>

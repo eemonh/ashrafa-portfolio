@@ -1,0 +1,963 @@
+---
+import {
+  projects,
+  categoryTabs,
+  getVideoUrl,
+  formatDuration,
+  formatAspectLabel,
+} from '../data/projects';
+
+const featured = projects.filter((p) => p.featured);
+const archive = projects.filter((p) => !p.featured);
+
+const counts: Record<string, number> = {
+  all: projects.length,
+  commercial: projects.filter((p) => p.category === 'commercial').length,
+  editing: projects.filter((p) => p.category === 'editing').length,
+  motion: projects.filter((p) => p.category === 'motion').length,
+  graphic: projects.filter((p) => p.category === 'graphic').length,
+};
+
+// Map featured items into balanced cinema rows on desktop (zero aspect cropping)
+const row1 = ['editing-02', 'commercial-01'].map((id) => featured.find((p) => p.id === id)!);
+const row2 = ['commercial-05', 'motion-01'].map((id) => featured.find((p) => p.id === id)!);
+const row3 = ['motion-02', 'motion-07', 'motion-10'].map((id) => featured.find((p) => p.id === id)!);
+const row4Tall = featured.find((p) => p.id === 'editing-03')!;
+const row4Stack = ['motion-09', 'editing-01'].map((id) => featured.find((p) => p.id === id)!);
+---
+
+<section class="work-section section-rule" id="work" aria-labelledby="work-heading">
+  <div class="container">
+    <div class="work-header">
+      <div>
+        <p class="meta-label">Selected Screening Room</p>
+        <h2 id="work-heading" class="display-serif section-title">
+          Featured <em>Reels</em> &amp; Cuts
+        </h2>
+      </div>
+      <p class="work-subcopy">
+        Curated commercial, editing, and motion works—click any frame to screen with sound.
+      </p>
+    </div>
+
+    <div class="filter-bar" role="tablist" aria-label="Filter projects by discipline">
+      {categoryTabs.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-filter={tab.id}
+          class:list={['filter-pill', idx === 0 && 'is-active']}
+        >
+          <span>{tab.label}</span>
+          <span class="filter-count">{counts[tab.id]}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Curated Editorial Screening Layout (used when viewing All Work) -->
+    <div class="bento-showcase" data-bento-all>
+      <div class="bento-row bento-row-duo-ratio">
+        {row1.map((item) => (
+          <article
+            class="work-card reveal-on-scroll"
+            style={`view-transition-name: vt-${item.id}`}
+            data-category={item.category}
+          >
+            <button
+              type="button"
+              class="card-trigger"
+              data-open-project={item.id}
+              data-preview-src={getVideoUrl(item.videoFile)}
+              aria-label={`Screen ${item.title}`}
+            >
+              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
+                <img
+                  src={item.posterFile}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="hover-video-slot" aria-hidden="true"></div>
+                <div class="card-hud" aria-hidden="true">
+                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
+                  <span class="hud-play">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-main">
+                  <h3>{item.title}</h3>
+                  <p>{item.subtitle}</p>
+                </div>
+                <div class="card-meta-side">
+                  <span class="meta-label">{item.categoryLabel}</span>
+                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
+                </div>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div class="bento-row bento-row-two">
+        {row2.map((item) => (
+          <article
+            class="work-card reveal-on-scroll"
+            style={`view-transition-name: vt-${item.id}`}
+            data-category={item.category}
+          >
+            <button
+              type="button"
+              class="card-trigger"
+              data-open-project={item.id}
+              data-preview-src={getVideoUrl(item.videoFile)}
+              aria-label={`Screen ${item.title}`}
+            >
+              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
+                <img
+                  src={item.posterFile}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="hover-video-slot" aria-hidden="true"></div>
+                <div class="card-hud" aria-hidden="true">
+                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
+                  <span class="hud-play">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-main">
+                  <h3>{item.title}</h3>
+                  <p>{item.subtitle}</p>
+                </div>
+                <div class="card-meta-side">
+                  <span class="meta-label">{item.categoryLabel}</span>
+                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
+                </div>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div class="bento-row bento-row-three">
+        {row3.map((item) => (
+          <article
+            class="work-card reveal-on-scroll"
+            style={`view-transition-name: vt-${item.id}`}
+            data-category={item.category}
+          >
+            <button
+              type="button"
+              class="card-trigger"
+              data-open-project={item.id}
+              data-preview-src={getVideoUrl(item.videoFile)}
+              aria-label={`Screen ${item.title}`}
+            >
+              <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
+                <img
+                  src={item.posterFile}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="hover-video-slot" aria-hidden="true"></div>
+                <div class="card-hud" aria-hidden="true">
+                  <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
+                  <span class="hud-play">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-main">
+                  <h3>{item.title}</h3>
+                  <p>{item.subtitle}</p>
+                </div>
+                <div class="card-meta-side">
+                  <span class="meta-label">{formatDuration(item.durationSec)}</span>
+                </div>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div class="bento-row bento-row-editorial">
+        <article
+          class="work-card reveal-on-scroll"
+          style={`view-transition-name: vt-${row4Tall.id}`}
+          data-category={row4Tall.category}
+        >
+          <button
+            type="button"
+            class="card-trigger"
+            data-open-project={row4Tall.id}
+            data-preview-src={getVideoUrl(row4Tall.videoFile)}
+            aria-label={`Screen ${row4Tall.title}`}
+          >
+            <div class="card-media card-media-tall" style={`aspect-ratio: ${row4Tall.width} / ${row4Tall.height}`}>
+              <img
+                src={row4Tall.posterFile}
+                alt={row4Tall.title}
+                width={row4Tall.width}
+                height={row4Tall.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="hover-video-slot" aria-hidden="true"></div>
+              <div class="card-hud" aria-hidden="true">
+                <span class="hud-chip">{row4Tall.frame} · 9:16 REEL</span>
+                <span class="hud-play">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="card-meta-main">
+                <h3>{row4Tall.title}</h3>
+                <p>{row4Tall.subtitle}</p>
+              </div>
+              <div class="card-meta-side">
+                <span class="meta-label">{row4Tall.categoryLabel}</span>
+                <span class="meta-label">{formatDuration(row4Tall.durationSec)}</span>
+              </div>
+            </div>
+          </button>
+        </article>
+
+        <div class="bento-stack">
+          {row4Stack.map((item) => (
+            <article
+              class="work-card reveal-on-scroll"
+              style={`view-transition-name: vt-${item.id}`}
+              data-category={item.category}
+            >
+              <button
+                type="button"
+                class="card-trigger"
+                data-open-project={item.id}
+                data-preview-src={getVideoUrl(item.videoFile)}
+                aria-label={`Screen ${item.title}`}
+              >
+                <div class="card-media" style={`aspect-ratio: ${item.width} / ${item.height}`}>
+                  <img
+                    src={item.posterFile}
+                    alt={item.title}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="hover-video-slot" aria-hidden="true"></div>
+                  <div class="card-hud" aria-hidden="true">
+                    <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
+                    <span class="hud-play">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-main">
+                    <h3>{item.title}</h3>
+                    <p>{item.subtitle}</p>
+                  </div>
+                  <div class="card-meta-side">
+                    <span class="meta-label">{item.categoryLabel}</span>
+                    <span class="meta-label">{formatDuration(item.durationSec)}</span>
+                  </div>
+                </div>
+              </button>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Flat Filtered Grid (shown cleanly when filtering a specific category) -->
+    <div class="filtered-grid" data-filtered-grid hidden>
+      {projects.map((item) => (
+        <article
+          class="work-card filtered-item"
+          data-category={item.category}
+          style={`view-transition-name: vf-${item.id}`}
+        >
+          <button
+            type="button"
+            class="card-trigger"
+            data-open-project={item.id}
+            data-preview-src={getVideoUrl(item.videoFile)}
+            aria-label={`Screen ${item.title}`}
+          >
+            <div class="card-media filtered-media">
+              <img
+                src={item.posterFile}
+                alt={item.title}
+                width={item.width}
+                height={item.height}
+                loading="lazy"
+                decoding="async"
+                class={item.aspect === 'portrait' ? 'fit-contain' : ''}
+              />
+              <div class="hover-video-slot" aria-hidden="true"></div>
+              <div class="card-hud" aria-hidden="true">
+                <span class="hud-chip">{item.frame} · {formatAspectLabel(item.width, item.height)}</span>
+                <span class="hud-play">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="card-meta-main">
+                <h3>{item.title}</h3>
+                <p>{item.subtitle}</p>
+              </div>
+              <div class="card-meta-side">
+                <span class="meta-label">{formatDuration(item.durationSec)}</span>
+              </div>
+            </div>
+          </button>
+        </article>
+      ))}
+    </div>
+
+    <!-- Static Graphic & Branding Drop-In Slot (zero fake projects) -->
+    <div class="graphic-empty" data-graphic-empty hidden>
+      <p class="meta-label">Static Archive Slot</p>
+      <h3 class="display-serif">Graphic Design &amp; Branding <em>Case Studies</em></h3>
+      <p>
+        Brand identities, social campaign decks, posters, and print layouts can be added here directly
+        in <code>src/data/projects.ts</code> whenever the final image boards are ready—no code redesign required.
+      </p>
+      <button type="button" class="btn btn-ghost" data-reset-filter>
+        Back to all 19 motion &amp; video works
+      </button>
+    </div>
+
+    <!-- Expandable Contact Sheet Archive (Frames 11–19) -->
+    <details class="archive-drawer" data-archive-drawer>
+      <summary class="archive-summary">
+        <span class="archive-summary-left">
+          <span class="meta-label">Contact Sheet · Frames 11–19</span>
+          <span class="archive-title">More Reels, Cuts &amp; Motion Studies ({archive.length})</span>
+        </span>
+        <span class="archive-toggle-icon" aria-hidden="true">+</span>
+      </summary>
+
+      <div class="archive-grid">
+        {archive.map((item) => (
+          <article class="archive-card">
+            <button
+              type="button"
+              class="card-trigger"
+              data-open-project={item.id}
+              aria-label={`Screen archive reel ${item.title}`}
+            >
+              <div class="archive-media">
+                <img
+                  src={item.posterFile}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  class={item.aspect === 'portrait' ? 'fit-contain' : ''}
+                />
+                <div class="card-hud compact-hud" aria-hidden="true">
+                  <span class="hud-chip">{item.frame} · {item.width}×{item.height}</span>
+                  <span class="hud-play small-play">
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div class="archive-meta">
+                <h4>{item.title}</h4>
+                <span class="meta-label">{formatDuration(item.durationSec)}</span>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .work-section {
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .work-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: 1.75rem;
+  }
+
+  .section-title {
+    font-size: var(--text-2xl);
+    margin: 0.35rem 0 0;
+  }
+
+  .work-subcopy {
+    margin: 0;
+    max-inline-size: 38ch;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  /* Filter tabs — horizontally scrollable on narrow viewports */
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding-block-end: 1.25rem;
+    margin-block-end: 2rem;
+    border-block-end: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.35rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background-color: transparent;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color var(--dur-fast) var(--ease-cinema),
+      color var(--dur-fast) var(--ease-cinema),
+      border-color var(--dur-fast) var(--ease-cinema);
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .filter-pill.is-active {
+    background-color: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .filter-count {
+    font-size: var(--text-xs);
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Asymmetric Editorial Bento Rows */
+  .bento-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    min-inline-size: 0;
+  }
+
+  .bento-row {
+    display: grid;
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  .bento-row-duo-ratio {
+    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
+  }
+
+  .bento-row-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-row-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bento-row-editorial {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    align-items: stretch;
+  }
+
+  .bento-stack {
+    display: grid;
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+    align-content: space-between;
+  }
+
+  .work-card {
+    view-transition-class: work-card;
+    min-inline-size: 0;
+  }
+
+  .card-trigger {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .card-media {
+    position: relative;
+    inline-size: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #141412;
+    border: 1px solid var(--line);
+  }
+
+  .card-media-tall {
+    max-block-size: 52rem;
+    margin-inline: auto;
+  }
+
+  .card-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-slow) var(--ease-cinema);
+  }
+
+  .card-media img.fit-contain {
+    object-fit: contain;
+    background-color: #111110;
+  }
+
+  .hover-video-slot {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-mid) var(--ease-cinema);
+  }
+
+  .hover-video-slot :global(video) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .card-trigger.is-previewing .hover-video-slot {
+    opacity: 1;
+  }
+
+  .card-hud {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: linear-gradient(
+      to bottom,
+      rgba(12, 12, 11, 0.55) 0%,
+      transparent 34%,
+      transparent 72%,
+      rgba(12, 12, 11, 0.35) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hud-chip {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: rgba(14, 14, 13, 0.72);
+    color: #f2efe9;
+    backdrop-filter: blur(8px);
+  }
+
+  .hud-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: 50%;
+    background: rgba(14, 14, 13, 0.78);
+    color: #f2efe9;
+    border: 1px solid rgba(242, 239, 233, 0.28);
+    backdrop-filter: blur(8px);
+    transition:
+      transform var(--dur-fast) var(--ease-cinema),
+      background-color var(--dur-fast) var(--ease-cinema),
+      border-color var(--dur-fast) var(--ease-cinema);
+  }
+
+  .card-trigger:hover .card-media img {
+    transform: scale(1.03);
+  }
+
+  .card-trigger:hover .hud-play {
+    transform: scale(1.08);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: 0.75rem;
+  }
+
+  .card-meta-main {
+    min-inline-size: 0;
+  }
+
+  .card-meta-main h3 {
+    margin: 0;
+    font-size: clamp(1rem, 0.96rem + 0.22vw, 1.15rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .card-meta-main p {
+    margin: 0.18rem 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .card-meta-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.12rem;
+    flex-shrink: 0;
+    text-align: end;
+  }
+
+  /* Filtered flat grid */
+  .filtered-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1.25rem, 2.2vw, 1.85rem);
+  }
+
+  .filtered-grid[hidden],
+  .bento-showcase[hidden],
+  .graphic-empty[hidden],
+  .filtered-item[hidden] {
+    display: none;
+  }
+
+  .filtered-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Static Graphic & Branding slot */
+  .graphic-empty {
+    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    text-align: center;
+  }
+
+  .graphic-empty h3 {
+    font-size: var(--text-xl);
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .graphic-empty p {
+    margin: 0 auto 1.5rem;
+    max-inline-size: 52ch;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .graphic-empty code {
+    font-size: 0.85em;
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--line);
+  }
+
+  /* Contact Sheet Archive Drawer */
+  .archive-drawer {
+    margin-block-start: clamp(2.75rem, 5vw, 4rem);
+    border-block: 1px solid var(--line);
+  }
+
+  .archive-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.35rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .archive-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .archive-summary-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .archive-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.85rem);
+    color: var(--ink);
+  }
+
+  .archive-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    font-size: 1.35rem;
+    font-weight: 300;
+    transition: transform var(--dur-fast) var(--ease-cinema), background-color var(--dur-fast);
+  }
+
+  .archive-drawer[open] .archive-toggle-icon {
+    transform: rotate(45deg);
+    background-color: var(--surface);
+  }
+
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+    gap: 1.25rem;
+    padding-block-end: 2rem;
+  }
+
+  .archive-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #141412;
+    border: 1px solid var(--line);
+  }
+
+  .archive-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-mid) var(--ease-cinema);
+  }
+
+  .archive-media img.fit-contain {
+    object-fit: contain;
+    background-color: #111110;
+  }
+
+  .archive-card .card-trigger:hover .archive-media img {
+    transform: scale(1.04);
+  }
+
+  .compact-hud {
+    padding: 0.5rem;
+  }
+
+  .small-play {
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+  }
+
+  .archive-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-start: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .archive-meta h4 {
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 900px) {
+    .bento-row-duo-ratio,
+    .bento-row-two,
+    .bento-row-three,
+    .bento-row-editorial {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bento-stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card-media-tall {
+      max-inline-size: 24rem;
+    }
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const bentoAll = document.querySelector<HTMLElement>('[data-bento-all]');
+  const filteredGrid = document.querySelector<HTMLElement>('[data-filtered-grid]');
+  const filteredItems = document.querySelectorAll<HTMLElement>('.filtered-item');
+  const graphicEmpty = document.querySelector<HTMLElement>('[data-graphic-empty]');
+  const archiveDrawer = document.querySelector<HTMLDetailsElement>('[data-archive-drawer]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filter]');
+
+  function applyFilter(cat: string) {
+    tabs.forEach((t) => {
+      const active = t.dataset.filter === cat;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (!bentoAll || !filteredGrid || !graphicEmpty || !archiveDrawer) return;
+
+    if (cat === 'all') {
+      bentoAll.hidden = false;
+      filteredGrid.hidden = true;
+      graphicEmpty.hidden = true;
+      archiveDrawer.hidden = false;
+    } else if (cat === 'graphic') {
+      bentoAll.hidden = true;
+      filteredGrid.hidden = true;
+      graphicEmpty.hidden = false;
+      archiveDrawer.hidden = true;
+    } else {
+      bentoAll.hidden = true;
+      graphicEmpty.hidden = true;
+      archiveDrawer.hidden = true;
+      filteredGrid.hidden = false;
+      filteredItems.forEach((item) => {
+        item.hidden = item.dataset.category !== cat;
+      });
+    }
+  }
+
+  function setFilterWithTransition(cat: string) {
+    if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.startViewTransition(() => applyFilter(cat));
+    } else {
+      applyFilter(cat);
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      setFilterWithTransition(tab.dataset.filter || 'all');
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    setFilterWithTransition('all');
+  });
+
+  // Zero-upfront-bandwidth silent hover preview on desktop fine pointers
+  const canHoverPreview =
+    matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  if (canHoverPreview) {
+    document.querySelectorAll<HTMLButtonElement>('[data-preview-src]').forEach((trigger) => {
+      let timer: number | undefined;
+      let activeVideo: HTMLVideoElement | null = null;
+      const slot = trigger.querySelector<HTMLElement>('.hover-video-slot');
+      const src = trigger.dataset.previewSrc;
+      if (!slot || !src) return;
+
+      trigger.addEventListener('pointerenter', () => {
+        timer = window.setTimeout(() => {
+          const v = document.createElement('video');
+          v.src = src;
+          v.muted = true;
+          v.loop = true;
+          v.playsInline = true;
+          v.preload = 'metadata';
+          v.addEventListener(
+            'canplay',
+            () => {
+              if (activeVideo !== v) return;
+              trigger.classList.add('is-previewing');
+              v.play().catch(() => {});
+            },
+            { once: true },
+          );
+          activeVideo = v;
+          slot.replaceChildren(v);
+        }, 260);
+      });
+
+      trigger.addEventListener('pointerleave', () => {
+        if (timer) clearTimeout(timer);
+        trigger.classList.remove('is-previewing');
+        if (activeVideo) {
+          activeVideo.pause();
+          activeVideo.removeAttribute('src');
+          activeVideo.load();
+          activeVideo.remove();
+          activeVideo = null;
+        }
+      });
+    });
+  }
+</script>

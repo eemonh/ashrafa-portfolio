@@ -1,0 +1,448 @@
+---
+import { Picture } from 'astro:assets';
+import portraitImg from '../assets/portrait.png';
+import { profile } from '../data/profile';
+import { projects, formatDuration } from '../data/projects';
+
+const peekWorks = projects.filter((p) => p.heroPeek).slice(0, 3);
+const showreelId = 'editing-02';
+---
+
+<section class="hero" aria-label="Introduction">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-meta-rail">
+        <span class="status-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>{profile.statusText}</span>
+        </span>
+        <span class="meta-label timecode" aria-hidden="true">TC 00:00:60:00</span>
+      </div>
+
+      <h1 class="display-serif hero-title">
+        <span class="line">{profile.firstName}</span>
+        <span class="line"><em>{profile.lastName}</em></span>
+      </h1>
+
+      <p class="hero-role">
+        <strong>{profile.roleTitle}</strong>
+        <span aria-hidden="true" class="role-sep">—</span>
+        <span>{profile.tagline}</span>
+      </p>
+
+      <p class="hero-lead">{profile.leadCopy}</p>
+
+      <div class="hero-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-open-project={showreelId}
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+          </svg>
+          <span>Play Featured Cut</span>
+        </button>
+        <a href="#work" class="btn btn-ghost">
+          <span>Selected Work ({projects.length})</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        {profile.cvUrl && (
+          <a href={profile.cvUrl} class="btn btn-ghost" download>
+            <span>Resume PDF</span>
+          </a>
+        )}
+      </div>
+
+      <div class="hero-peek" aria-label="Featured work previews">
+        <p class="meta-label peek-heading">First Frames · Click to screen</p>
+        <div class="peek-strip">
+          {peekWorks.map((item) => (
+            <button
+              type="button"
+              class="peek-card"
+              data-open-project={item.id}
+              aria-label={`Play ${item.title} (${item.categoryLabel})`}
+            >
+              <span class="peek-media">
+                <img
+                  src={item.posterFile}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="eager"
+                  decoding="async"
+                />
+                <span class="peek-play" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4 2.5v11l9-5.5-9-5.5Z" />
+                  </svg>
+                </span>
+              </span>
+              <span class="peek-caption">
+                <span class="peek-title">{item.title}</span>
+                <span class="peek-dur">{formatDuration(item.durationSec)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <figure class="viewfinder-frame">
+        <span class="crop-mark tl" aria-hidden="true"></span>
+        <span class="crop-mark tr" aria-hidden="true"></span>
+        <span class="crop-mark bl" aria-hidden="true"></span>
+        <span class="crop-mark br" aria-hidden="true"></span>
+
+        <div class="portrait-wrap">
+          <Picture
+            src={portraitImg}
+            alt="Portrait of Ashrafa Jaman, Graphic and Motion Designer"
+            widths={[420, 640, 860]}
+            sizes="(max-width: 860px) 92vw, 34vw"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpeg"
+            fetchpriority="high"
+            loading="eager"
+            class="portrait-img"
+          />
+        </div>
+
+        <figcaption class="frame-caption">
+          <span class="meta-label">FRAME 00</span>
+          <span class="meta-label">{profile.location}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(1.5rem, 3.6vw, 3.25rem) clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .hero-copy,
+  .hero-visual {
+    min-inline-size: 0;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .hero-meta-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding-block-end: 1.15rem;
+    border-block-end: 1px solid var(--line);
+    margin-block-end: clamp(1.1rem, 2.2vw, 1.85rem);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .pulse-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse-dot {
+      animation: tally-pulse 2.4s ease-out infinite;
+    }
+  }
+
+  @keyframes tally-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .hero-title {
+    font-size: var(--text-hero);
+    margin: 0 0 0.85rem;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-title .line {
+    display: block;
+  }
+
+  .hero-role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.65rem;
+    margin: 0 0 0.9rem;
+    font-size: var(--text-lg);
+    color: var(--ink-muted);
+  }
+
+  .hero-role strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero-lead {
+    margin: 0 0 1.65rem;
+    max-inline-size: 56ch;
+    font-size: var(--text-base);
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: clamp(1.75rem, 3.2vw, 2.5rem);
+  }
+
+  .peek-heading {
+    margin: 0 0 0.75rem;
+  }
+
+  .peek-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .peek-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .peek-media {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .peek-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-mid) var(--ease-cinema);
+  }
+
+  .peek-play {
+    position: absolute;
+    inset-inline-end: 0.45rem;
+    inset-block-end: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
+    border-radius: 50%;
+    background: rgba(14, 14, 13, 0.78);
+    color: #f2efe9;
+    backdrop-filter: blur(6px);
+    transition:
+      transform var(--dur-fast) var(--ease-cinema),
+      background-color var(--dur-fast) var(--ease-cinema);
+  }
+
+  .peek-card:hover .peek-media img {
+    transform: scale(1.05);
+  }
+
+  .peek-card:hover .peek-play {
+    transform: scale(1.08);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .peek-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+  }
+
+  .peek-title {
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .peek-dur {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* 35mm Viewfinder Portrait Frame */
+  .hero-visual {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .viewfinder-frame {
+    position: relative;
+    margin: 0;
+    inline-size: min(100%, 29rem);
+    padding: 0.9rem;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .crop-mark {
+    position: absolute;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-color: var(--ink);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .crop-mark.tl {
+    inset-block-start: 0.3rem;
+    inset-inline-start: 0.3rem;
+    border-block-start: 1.5px solid;
+    border-inline-start: 1.5px solid;
+  }
+  .crop-mark.tr {
+    inset-block-start: 0.3rem;
+    inset-inline-end: 0.3rem;
+    border-block-start: 1.5px solid;
+    border-inline-end: 1.5px solid;
+  }
+  .crop-mark.bl {
+    inset-block-end: 0.3rem;
+    inset-inline-start: 0.3rem;
+    border-block-end: 1.5px solid;
+    border-inline-start: 1.5px solid;
+  }
+  .crop-mark.br {
+    inset-block-end: 0.3rem;
+    inset-inline-end: 0.3rem;
+    border-block-end: 1.5px solid;
+    border-inline-end: 1.5px solid;
+  }
+
+  .portrait-wrap {
+    overflow: hidden;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background-color: #3d3e40;
+    aspect-ratio: 11 / 12;
+  }
+
+  .portrait-wrap :global(picture),
+  .portrait-wrap :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .frame-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding-block-start: 0.75rem;
+  }
+
+  .frame-caption .meta-label:first-child {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 920px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-visual {
+      order: 0;
+      justify-content: flex-start;
+    }
+
+    .viewfinder-frame {
+      inline-size: min(100%, 20rem);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-meta-rail {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+
+    .role-sep {
+      display: none;
+    }
+
+    .hero-role {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .peek-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .peek-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .peek-media {
+      inline-size: 6.75rem;
+      flex-shrink: 0;
+    }
+
+    .peek-caption {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      min-inline-size: 0;
+    }
+  }
+</style>
